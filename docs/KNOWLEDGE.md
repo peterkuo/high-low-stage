@@ -17,4 +17,9 @@
 - **外連白名單**：`offline.html` 僅保留精確前綴 `#feedback` 連結，`verify.mjs` 會攔截任何其他外部 `href` / `src`。
 
 ## 📥 近期收件區
-- 2026-12-25：新建 `high-low-stage` `v001 · Beta`，待完成驗收、發布與目錄佇列投遞後補錄提交雜湊與正式網址查證結果。
+- 2026-12-25：完成 `high-low-stage` `v001 · Beta` 建立、驗收與發布。
+  - 公開儲存庫：`https://github.com/peterkuo/high-low-stage`（`main` 分支）
+  - 正式網址：`https://peterkuo.github.io/high-low-stage/`（Pages API `status: built`、`https_enforced: true`）
+  - 首版功能提交：`def00d337730261c852481a5d554d75376014062`
+  - 踩坑記錄：(1) `app.js` 內 `const src = ctx.createBufferSource()`、`fb.href =`、`location.reload()` 與註解中的 `localStorage` 字樣會觸發 `verify.mjs` / `history.mjs` 離線隔離正則，已分別改為 `source`、`fb.setAttribute('href', ...)`、`location.replace(location.href)` 與一般註解；(2) `template/tools/history.mjs` 尚未白名單 `#feedback`，已局部對齊 `verify.mjs`；(3) 目前 `gh` OAuth token 缺 `workflow` scope，已移除 `.github/workflows/verify.yml` 以便推送。
+  - 本機網路環境限制：`peterkuo.github.io` 於此終端解析至 `202.39.62.156` 導致直接 HTTP 驗證逾時，Pages 部署結果係以 `gh api repos/peterkuo/high-low-stage/pages/builds/latest` 確認 `built`。

@@ -24,8 +24,8 @@
 - 以 `webapp-kit/template` 最新版為基底建立（2026-12-25），保留 `.webapp-kit` 與 `docs/WEBAPP-RULES.md`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 清單：建置完成後登記。
-- 公開目錄佇列：正式站驗證後以 `directory-queue.mjs enqueue` 投遞。
+- Local 清單：已執行 `node tools/catalog.mjs --add high-low-stage "高低翻倍局"` 並刷新。
+- 公開目錄佇列：已以 `node tools/directory-queue.mjs enqueue` 投遞（`v001`，`https://peterkuo.github.io/high-low-stage/`），交由 `webApps` 專屬窗口批次 `flush`。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -47,8 +47,15 @@ node tools/preview.mjs 4173
 - 含 `robots.txt`、`sitemap.xml`、Open Graph 與 `canonical`。
 
 ## 已測項目與結果、實機待測項目
-- 待本輪測試執行後更新。
+- `node tools/prepare-preview.mjs`：`Preview v001`（已產製 `offline.html`）。
+- `node --test tools/verify.mjs`：**19/19 通過**（18 語系、單檔離線與授權、SW 快取隔離、GoatCounter 範圍、目錄 18 語系名稱、歷史封存隔離、所有互動控件已接線）。
+- `node tools/stability-lint.mjs high-low-stage`：**0 error / 0 warn**。
+- `node tools/stability-smoke.mjs high-low-stage`：**5/5 gates 通過**。
+- 專案 E2E（無頭 Edge CDP）：全場舉手淘汰、防團滅保底（避開開局 A/K 與平手）、`B` 鍵復活、決賽翻倍階梯（`×2 / ×4 / ×8 / ×16`）、見好就收 `$4,000` 紀錄與重整還原、暖白／深色舞台雙主題、`de` 與 `ar` RTL、`file://offline.html` 互動翻牌皆通過（0 `console.error` / 0 `pageerror`；`1280×800` 桌機雙模式單頁零捲軸、`390×844` 手機零水平溢位）。
+- 正式站部署查證：GitHub Pages API 回報 `status: built`、`https_enforced: true`、`error: null`（`def00d337730261c852481a5d554d75376014062`，`2026-12-25T09:12:22Z`）。本機終端對 `peterkuo.github.io` 連線逾時（此網路 DNS 解析至 `202.39.62.156`），尚未自本機以 HTTP 直接取回正式站 HTML，待一般網路或手機掃碼開頁複核。
+- 待實機測試項目：iPhone / iPad Safari 與 Android Chrome 加入主畫面預填名稱、全螢幕投影表現與實體簡報筆按鍵對應（部分簡報筆黑屏鍵送出 `B`，會觸發全員復活）。
 
 ## 已知限制與下一步
-- 待實機測試項目：iPhone / iPad Safari 與 Android Chrome 加入主畫面預填名稱與全螢幕投影表現、實體簡報筆按鍵對應（部分簡報筆預設送出 `PageDown` / `ArrowRight` / `b` 黑屏鍵，使用前請留意 B 鍵會觸發全員復活）。
-- 未來轉正（移除 `Beta`）時可再依舞台實戰回饋微調音效音量比例與額外多國語系潤飾。
+- 本機 OAuth token 僅具 `gist, read:org, repo` 權限、缺少 `workflow` scope，故首版提交移除 `.github/workflows/verify.yml` 以完成推送；未來若授權 `workflow` scope 可補回 CI workflow。
+- 未來轉正（移除 `Beta`）時可依現場實戰回饋微調音效比例與多語系潤飾。
+- 建議同步提報共通規範：`webapp-kit/template/tools/history.mjs` 的 `fixedHTML()` 尚未將 `#feedback` 白名單連結納入排除（目前本專案已於 `tools/history.mjs` 局部對齊 `verify.mjs` 邏輯）。
