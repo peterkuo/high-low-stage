@@ -1,0 +1,4807 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="High-Low Stage — zero-phone stage card game for crowd elimination and double-or-nothing prize ladders. Pure static offline tool.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="High-Low Stage">
+  <meta property="og:description" content="Zero-phone stage High-Low card game for up to 300 guests: hand-raising crowd elimination plus double-or-nothing finalist ladder.">
+  <title>High-Low Stage</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eceae1;
+  --ink: #1e2522;
+  --muted: #5a645f;
+  --line: #d9d6ca;
+  --accent: #244537;
+  --accent-ink: #faf7ef;
+  --crimson: #a92525;
+  --crimson-bg: #f7ebeb;
+  --safe: #245c43;
+  --safe-bg: #e7f1ec;
+  --brass: #8a641b;
+  --brass-bg: #f4ecda;
+  --card-face: #fdfcf7;
+  --card-ink: #1b211e;
+  --card-red: #a92525;
+  --card-border: #d5d0c3;
+  --card-back: #264236;
+  --card-back-ink: #e9e4d5;
+  --shadow-card: 0 12px 30px rgba(28, 36, 32, 0.11), 0 2px 6px rgba(28, 36, 32, 0.06);
+  --shadow-float: 0 12px 32px rgba(20, 26, 23, 0.22);
+  --radius: 14px;
+  --top-gap: 40px;
+  --font-ui: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font: 100%/1.45 var(--font-ui);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] {
+  --bg: #111614;
+  --surface: #1b221f;
+  --surface-alt: #252f2b;
+  --ink: #f3f0e7;
+  --muted: #a4afa9;
+  --line: #303c36;
+  --accent: #ebe5d5;
+  --accent-ink: #17211d;
+  --crimson: #e06a6a;
+  --crimson-bg: #362121;
+  --safe: #64c096;
+  --safe-bg: #183226;
+  --brass: #e0b968;
+  --brass-bg: #332a19;
+  --card-face: #faf7ee;
+  --card-ink: #1a201d;
+  --card-red: #b02525;
+  --card-border: #c9c3b3;
+  --card-back: #2b4a3c;
+  --card-back-ink: #e7e1d1;
+  --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(12px, 1.8svh, 24px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 10px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(14px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  justify-content: center;
+}
+
+button, select, input {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.app-shell {
+  width: min(100%, 62rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.brand {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand strong {
+  font-size: clamp(1.02rem, 2.2vw, 1.24rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.version-line {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.beta-tag { font-weight: 600; }
+.author-by { opacity: 0.85; }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border: 1px solid var(--line);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn[aria-pressed="false"] {
+  color: var(--muted);
+  background: transparent;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--muted);
+}
+
+/* Main Stage */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.3vh, 13px);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Phase Switcher + Meta */
+.stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.mode-btn {
+  min-height: 40px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background-color 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+
+.mode-btn[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-chip {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.guard-chip {
+  min-height: 36px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--safe-bg);
+  color: var(--safe);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.guard-chip[aria-pressed="false"] {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* Finalist Multiplier Ladder */
+.ladder-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px;
+}
+
+.ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ladder li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--surface-alt);
+  color: var(--muted);
+  text-align: center;
+  min-width: 0;
+}
+
+.ladder .step-mult {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ladder .step-val {
+  font-size: clamp(0.76rem, 2.2vw, 0.96rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ladder li.is-done {
+  background: var(--safe-bg);
+  color: var(--safe);
+  border-color: var(--safe);
+}
+
+.ladder li.is-current {
+  background: var(--brass-bg);
+  color: var(--brass);
+  border-color: var(--brass);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+
+.ladder li.is-target {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.ladder li.is-bust {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson);
+}
+
+/* Card Arena */
+.arena {
+  display: grid;
+  grid-template-areas:
+    "card card"
+    "lower higher";
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  justify-items: center;
+}
+
+.card-column {
+  grid-area: card;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.card-stage {
+  position: relative;
+  width: clamp(162px, 46vw, 224px);
+  aspect-ratio: 5 / 7;
+  perspective: 1200px;
+}
+
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-flipper.is-back {
+  transform: rotateY(180deg);
+}
+
+.card-flipper.is-shaking {
+  animation: cardPulse 0.28s ease-in-out;
+}
+
+@keyframes cardPulse {
+  0%, 100% { transform: rotateY(180deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(0.96); }
+}
+
+.playing-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.card-face-front {
+  background: var(--card-face);
+  border: 2px solid var(--card-border);
+  color: var(--card-ink);
+}
+
+.card-face-front.is-red {
+  color: var(--card-red);
+}
+
+.card-face-front svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-face-back {
+  background: var(--card-back);
+  color: var(--card-back-ink);
+  border: 2px solid var(--card-back-ink);
+  transform: rotateY(180deg);
+}
+
+/* Revive / Outcome Overlay inside card-stage */
+.stage-overlay {
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  background: rgba(24, 52, 39, 0.94);
+  color: #faf7ef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 16px;
+  gap: 8px;
+  box-shadow: var(--shadow-float);
+  z-index: 3;
+}
+
+.stage-overlay.is-bust {
+  background: rgba(128, 28, 28, 0.95);
+}
+
+.stage-overlay.is-gold {
+  background: rgba(114, 82, 20, 0.95);
+}
+
+.stage-overlay strong {
+  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stage-overlay span {
+  font-size: 0.96rem;
+  opacity: 0.92;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rank Position Ruler */
+.rank-ruler {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: min(100%, 28rem);
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 2.2vw, 0.8rem);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.rank-ruler span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 4px 0;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.rank-ruler span.is-lower {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  opacity: 0.72;
+}
+
+.rank-ruler span.is-higher {
+  background: var(--safe-bg);
+  color: var(--safe);
+  opacity: 0.82;
+}
+
+.rank-ruler span.is-now {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  transform: scale(1.06);
+}
+
+/* Guide / Guess Wings */
+.wing {
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.wing-lower { grid-area: lower; color: var(--crimson); }
+.wing-higher { grid-area: higher; color: var(--safe); }
+
+.wing-arrow {
+  width: 28px;
+  height: 28px;
+}
+
+.wing-main {
+  font-size: clamp(1rem, 3.2vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.wing-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+
+.wing.is-interactive:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+.wing-lower.is-hit,
+.wing-lower.is-selected {
+  background: var(--crimson-bg);
+  border-color: var(--crimson);
+}
+
+.wing-higher.is-hit,
+.wing-higher.is-selected {
+  background: var(--safe-bg);
+  border-color: var(--safe);
+}
+
+/* Status Readout (fixed min-height prevents vertical jump) */
+.status-slot {
+  min-height: 46px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-badge {
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.status-badge.is-higher { background: var(--safe-bg); color: var(--safe); }
+.status-badge.is-lower { background: var(--crimson-bg); color: var(--crimson); }
+.status-badge.is-tie { background: var(--brass-bg); color: var(--brass); }
+.status-badge.is-guard { background: var(--surface-alt); color: var(--ink); }
+
+.status-text {
+  font-size: clamp(0.95rem, 2.5vw, 1.12rem);
+  font-weight: 700;
+}
+
+.status-compare {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Primary Action Deck */
+.action-deck {
+  width: 100%;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: stretch;
+}
+
+#finalJudgeControls,
+#finalWinControls {
+  grid-template-columns: 1fr 1fr;
+}
+
+.primary-btn,
+.secondary-btn,
+.safe-btn,
+.danger-btn {
+  min-height: 58px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: clamp(1rem, 2.4vw, 1.12rem);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: break-word;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--accent);
+}
+
+.secondary-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+}
+
+.safe-btn {
+  background: var(--safe-bg);
+  color: var(--safe);
+  border: 2px solid var(--safe);
+}
+
+.danger-btn {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border: 2px solid var(--crimson);
+}
+
+.btn-key {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  border: 1px solid currentColor;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+.key-subtle {
+  background: var(--surface-alt);
+}
+
+/* History Strip */
+.history-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 3px 2px 5px;
+  scrollbar-width: thin;
+  min-height: 44px;
+}
+
+.history-empty {
+  font-size: 0.86rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mini-card {
+  flex: 0 0 auto;
+  min-width: 44px;
+  height: 38px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--card-face);
+  border: 1px solid var(--card-border);
+  color: var(--card-ink);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-card.is-red { color: var(--card-red); }
+.mini-card.is-latest {
+  border-width: 2px;
+  border-color: var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.mini-card.is-guard-skip {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+/* Desktop & Landscape Stage Optimization */
+@media (min-width: 720px) {
+  .arena {
+    grid-template-areas: "lower card higher";
+    grid-template-columns: 1fr minmax(210px, 270px) 1fr;
+    gap: clamp(14px, 2.5vw, 32px);
+    padding-block: 2px;
+  }
+
+  .card-stage {
+    width: clamp(188px, 25vh, 250px);
+  }
+
+  .wing {
+    min-height: 152px;
+    padding: 18px 16px;
+    gap: 8px;
+  }
+
+  .wing-arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .wing-main {
+    font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  }
+
+  .wing-sub {
+    font-size: 0.94rem;
+  }
+
+  .primary-btn,
+  .secondary-btn,
+  .safe-btn,
+  .danger-btn {
+    min-height: 54px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .app-shell { gap: 8px; }
+  .stage { gap: 8px; }
+  .card-stage { width: 148px; }
+  .wing { min-height: 104px; padding: 10px; }
+  .primary-btn, .secondary-btn, .safe-btn, .danger-btn { min-height: 48px; padding: 8px 14px; }
+  .history-strip { padding: 6px 10px; }
+}
+
+@media (max-width: 420px) {
+  .btn-key { display: none; }
+  .action-row { grid-template-columns: 1fr; }
+  #finalJudgeControls, #finalWinControls { grid-template-columns: 1fr 1fr; }
+}
+
+/* Dialog / Settings */
+dialog {
+  color: var(--ink);
+  background: var(--surface);
+  width: min(94vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px 22px;
+  box-shadow: var(--shadow-float);
+}
+
+dialog::backdrop {
+  background: rgba(20, 26, 23, 0.52);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.help-section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.help-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+}
+
+.help-section p {
+  margin: 0 0 8px;
+  font-size: 0.93rem;
+  color: var(--ink);
+}
+
+.shortcut-note {
+  color: var(--muted) !important;
+  font-size: 0.86rem !important;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pref-row label {
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.pref-hint {
+  margin: 2px 0 0 !important;
+  font-size: 0.8rem !important;
+  color: var(--muted) !important;
+}
+
+.pref-row select {
+  min-height: 44px;
+  min-width: 7.5rem;
+  max-width: 58%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.pref-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle-input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mini-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 10px 4px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.secondary-action-btn {
+  flex: 1;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.secondary-action-btn.is-confirm {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson);
+}
+
+.danger-text-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--crimson);
+  font-weight: 700;
+}
+
+#update[hidden] { display: none; }
+#update {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#offline {
+  display: block;
+  margin-top: 12px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* History version chooser inside Help */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); border: 1px solid var(--line); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .footer-links a {
+  color: var(--brass);
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+/* Toast & Floating Bars */
+.toast {
+  position: fixed;
+  inset-inline: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  background: #1d2521;
+  color: #faf7ef;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: min(92vw, 28rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: var(--shadow-float);
+  z-index: 40;
+}
+
+html[dir="rtl"] .toast {
+  transform: translate(50%, 10px);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+html[dir="rtl"] .toast.is-visible {
+  transform: translate(50%, 0);
+}
+
+.floating-bar {
+  position: fixed;
+  inset-inline: max(12px, env(safe-area-inset-left, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  max-width: 34rem;
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-float);
+  z-index: 50;
+}
+
+.share-fallback-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.share-fallback-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.error-banner p {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.error-banner-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle">High-Low Stage</strong>
+        <span class="version-line" dir="ltr"><small id="version">v001</small><span class="beta-tag"> · Beta</span><span class="author-by"> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="Sound" aria-pressed="true">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"></path>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+            <path d="m16 9 5 6"></path>
+            <path d="m21 9-5 6"></path>
+          </svg>
+        </button>
+        <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="Fullscreen" hidden>
+          <svg id="fsIconEnter" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9V4h5"></path>
+            <path d="M20 9V4h-5"></path>
+            <path d="M4 15v5h5"></path>
+            <path d="M20 15v5h-5"></path>
+          </svg>
+          <svg id="fsIconExit" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M9 4v5H4"></path>
+            <path d="M15 4v5h5"></path>
+            <path d="M9 20v-5H4"></path>
+            <path d="M15 20v-5h5"></path>
+          </svg>
+        </button>
+        <button id="shareBtn" class="icon-btn share-btn" type="button" aria-label="Share">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+          </svg>
+        </button>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <!-- Phase switcher + round meta -->
+      <section class="stage-bar" aria-label="Stage mode">
+        <div class="mode-switch" role="tablist" aria-label="Stage mode">
+          <button id="modeCrowdBtn" class="mode-btn" type="button" role="tab" aria-selected="true" data-text="tabCrowd">Crowd</button>
+          <button id="modeFinalBtn" class="mode-btn" type="button" role="tab" aria-selected="false" data-text="tabFinal">Double Up</button>
+        </div>
+        <div class="stage-meta">
+          <span class="meta-chip" id="roundChip">Round 1</span>
+          <span class="meta-chip" id="deckChip">51 left</span>
+          <button id="guardChip" class="guard-chip" type="button" aria-pressed="true">Guard ON</button>
+        </div>
+      </section>
+
+      <!-- Finalist Double-or-Nothing Ladder -->
+      <section class="ladder-bar" id="ladderBar" aria-label="Prize multiplier ladder" hidden>
+        <ol class="ladder" id="ladderList" dir="ltr"></ol>
+      </section>
+
+      <!-- Center Card Arena -->
+      <section class="arena" id="arena" aria-label="Card stage">
+        <button id="wingLower" class="wing wing-lower" type="button" aria-label="Lower">
+          <svg class="wing-arrow" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 7v26"></path>
+            <path d="m10 23 10 10 10-10"></path>
+          </svg>
+          <span class="wing-main" data-text="lower">LOWER</span>
+          <span class="wing-sub" id="wingLowerSub" data-text="raiseLeft">Left hand</span>
+        </button>
+
+        <div class="card-column">
+          <div class="card-stage">
+            <div class="card-flipper" id="cardFlipper">
+              <div class="playing-card card-face-front" id="cardFront" role="img" aria-label="Card"></div>
+              <div class="playing-card card-face-back" aria-hidden="true">
+                <svg viewBox="0 0 200 280" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="10" y="10" width="180" height="260" rx="14" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"></rect>
+                  <rect x="20" y="20" width="160" height="240" rx="9" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.38"></rect>
+                  <path d="M100 94 L132 140 L100 186 L68 140 Z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"></path>
+                  <path d="M100 112 L118 140 L100 168 L82 140 Z" fill="currentColor" opacity="0.16"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stage-overlay" id="stageOverlay" aria-live="polite" hidden>
+              <strong id="overlayTitle"></strong>
+              <span id="overlaySub"></span>
+            </div>
+          </div>
+
+          <div class="rank-ruler" id="rankRuler" dir="ltr" aria-hidden="true"></div>
+        </div>
+
+        <button id="wingHigher" class="wing wing-higher" type="button" aria-label="Higher">
+          <svg class="wing-arrow" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 33V7"></path>
+            <path d="m10 17 10-10 10 10"></path>
+          </svg>
+          <span class="wing-main" data-text="higher">HIGHER</span>
+          <span class="wing-sub" id="wingHigherSub" data-text="raiseRight">Right hand</span>
+        </button>
+      </section>
+
+      <!-- Fixed-height Result Readout (prevents layout jitter) -->
+      <div class="status-slot" id="statusSlot" aria-live="polite" aria-atomic="true">
+        <span class="status-badge" id="statusBadge" hidden></span>
+        <span class="status-text" id="statusText">Hands up — call lower or higher</span>
+        <span class="status-compare" id="statusCompare" dir="ltr"></span>
+      </div>
+
+      <!-- Primary Action Deck -->
+      <section class="action-deck" aria-label="Stage controls">
+        <!-- Crowd controls -->
+        <div class="action-row" id="crowdControls">
+          <button id="flipBtn" class="primary-btn" type="button">
+            <span class="btn-label" id="flipBtnLabel" data-text="flipNext">Flip next card</span>
+            <kbd class="btn-key" data-text="keyFlip">Space / →</kbd>
+          </button>
+          <button id="reviveBtn" class="secondary-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span data-text="revive">Revive all</span>
+            <kbd class="btn-key key-subtle" data-text="keyRevive">B</kbd>
+          </button>
+        </div>
+
+        <!-- Finalist MC judge controls -->
+        <div class="action-row" id="finalJudgeControls" hidden>
+          <button id="judgeWinBtn" class="safe-btn" type="button">
+            <span id="judgeWinLabel">Correct · ×2</span>
+          </button>
+          <button id="judgeBustBtn" class="danger-btn" type="button">
+            <span id="judgeBustLabel" data-text="judgeBust">Missed · Bust</span>
+          </button>
+        </div>
+
+        <!-- Finalist win decision controls -->
+        <div class="action-row" id="finalWinControls" hidden>
+          <button id="cashOutBtn" class="safe-btn" type="button">
+            <span class="btn-label" id="cashOutLabel">Cash out</span>
+            <kbd class="btn-key" data-text="keyCash">C</kbd>
+          </button>
+          <button id="continueBtn" class="primary-btn" type="button">
+            <span class="btn-label" id="continueLabel">Risk it · ×4</span>
+            <kbd class="btn-key" data-text="keyFlip">Space / →</kbd>
+          </button>
+        </div>
+
+        <!-- Finalist round end controls -->
+        <div class="action-row" id="finalEndControls" hidden>
+          <button id="nextChallengerBtn" class="primary-btn" type="button">
+            <span class="btn-label" data-text="nextChallenger">Next challenger</span>
+            <kbd class="btn-key" data-text="keyFlip">Space / →</kbd>
+          </button>
+          <button id="finalReviveBtn" class="secondary-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span data-text="revive">Revive all</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Compact Card History Strip -->
+      <section class="history-strip" aria-label="Dealt cards history">
+        <div class="history-head">
+          <span class="history-title" data-text="historyLabel">History</span>
+          <span class="history-count" id="historyCount" dir="ltr">1/52</span>
+        </div>
+        <div class="history-track" id="historyTrack" dir="ltr">
+          <span class="history-empty" id="historyEmpty" data-text="historyEmpty">Cards dealt will appear here</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Help & Settings Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="guideTitle">Stage guide</h3>
+      <p data-text="guideCrowd"></p>
+      <p data-text="guideFinal"></p>
+      <p class="shortcut-note" data-text="guideKeys"></p>
+    </section>
+
+    <section class="help-section prefs-section">
+      <h3 data-text="prefTitle">Stage settings</h3>
+
+      <div class="pref-row">
+        <div>
+          <label for="prefGuard" data-text="prefGuard">Anti-wipeout guard</label>
+          <p class="pref-hint" data-text="prefGuardHint"></p>
+        </div>
+        <input id="prefGuard" class="toggle-input" type="checkbox" checked>
+      </div>
+
+      <div class="pref-row">
+        <label for="prefBasePrize" data-text="prefBasePrize">Starting prize</label>
+        <select id="prefBasePrize">
+          <option value="500">500</option>
+          <option value="1000" selected>1,000</option>
+          <option value="2000">2,000</option>
+          <option value="5000">5,000</option>
+          <option value="10000">10,000</option>
+        </select>
+      </div>
+
+      <div class="pref-row">
+        <label for="prefPace" data-text="prefPace">Flip pacing</label>
+        <select id="prefPace">
+          <option value="drama" data-text="paceDrama">Drumroll (300 ms)</option>
+          <option value="instant" data-text="paceInstant">Instant snap</option>
+        </select>
+      </div>
+
+      <div class="pref-row">
+        <label for="prefTheme" data-text="prefTheme">Stage theme</label>
+        <select id="prefTheme">
+          <option value="light" data-text="themeLight">Warm paper (default)</option>
+          <option value="dark" data-text="themeDark">Dark stage</option>
+        </select>
+      </div>
+
+      <div class="pref-row">
+        <label for="prefSound" data-text="prefSound">Sound effects</label>
+        <div class="pref-inline">
+          <select id="prefSound">
+            <option value="on" data-text="soundOn">Sound ON</option>
+            <option value="off" data-text="soundOff">Sound OFF</option>
+          </select>
+          <button id="testSoundBtn" class="mini-btn" type="button" data-text="testSound">Test</button>
+        </div>
+      </div>
+
+      <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+
+      <div class="stats-row" dir="ltr">
+        <div><span data-text="statsGuard">Guard saves</span>: <strong id="statGuardSaves">0</strong></div>
+        <div><span data-text="statsBest">Best cash-out</span>: <strong id="statBestPayout">$0</strong></div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="newGameBtn" class="secondary-action-btn" type="button" data-text="newGame">New deck &amp; reset</button>
+      </div>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=high-low-stage&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="shareFallbackBar" class="floating-bar share-fallback-bar" role="region" aria-label="Share link" hidden>
+    <label for="shareFallbackInput" data-text="shareManual">Copy link manually:</label>
+    <div class="share-fallback-row">
+      <input id="shareFallbackInput" type="text" readonly dir="ltr">
+      <button id="shareFallbackClose" class="mini-btn" type="button" data-text="close">Close</button>
+    </div>
+  </div>
+
+  <div id="errorBanner" class="floating-bar error-banner" role="alert" hidden>
+    <p id="errorBannerText" data-text="errorMsg">Unexpected error. Reload or reset settings to recover.</p>
+    <div class="error-banner-actions">
+      <button id="errorReloadBtn" class="mini-btn" type="button" data-text="errorReload">Reload</button>
+      <button id="errorResetBtn" class="danger-text-btn" type="button" data-text="errorReset">Reset</button>
+      <button id="errorDismissBtn" class="icon-btn" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "feedback": "Report issue / suggestion / wish",
+    "appTitle": "High-Low Stage",
+    "metaDesc": "Zero-phone stage High-Low card game for up to 300 guests: hand-raising crowd elimination plus double-or-nothing finalist ladder.",
+    "tabCrowd": "Crowd",
+    "tabFinal": "Double Up",
+    "roundLabel": "Round {n}",
+    "cardsLeft": "{n} left",
+    "guardOn": "Guard ON",
+    "guardOff": "Guard OFF",
+    "lower": "LOWER",
+    "higher": "HIGHER",
+    "raiseLeft": "Left hand",
+    "raiseRight": "Right hand",
+    "guessLower": "Call lower",
+    "guessHigher": "Call higher",
+    "flipNext": "Flip next card",
+    "flipReveal": "Flip · MC call",
+    "revive": "Revive all",
+    "reviveBanner": "Everyone back in!",
+    "reviveSub": "Stand up — fresh card dealt",
+    "resultHigher": "HIGHER!",
+    "resultLower": "LOWER!",
+    "resultTie": "TIE!",
+    "resultTiePush": "TIE · Safe push",
+    "resultReady": "Hands up — call lower or higher",
+    "resultReadyFinal": "Call lower or higher to double up",
+    "guardSavedTie": "Guard reshuffled tie",
+    "guardSavedExtreme": "Guard avoided A/K opener",
+    "deckReshuffled": "Deck reshuffled",
+    "judgePrompt": "Did the finalist call it right?",
+    "judgeWin": "Correct · ×{m}",
+    "judgeBust": "Missed · Bust",
+    "cashOut": "Cash out",
+    "goDouble": "Risk it · ×{m}",
+    "winBanner": "Won! Lock ${amount} or double up?",
+    "cashedOutTitle": "Cashed out at ×{m}",
+    "cashedOutSub": "Secured ${amount}",
+    "grandClearTitle": "All 4 cleared! ×{m}",
+    "grandClearSub": "Grand prize ${amount}",
+    "bustTitle": "Busted · Back to $0",
+    "bustSub": "Better luck next round",
+    "nextChallenger": "Next challenger",
+    "startStep": "Base",
+    "historyLabel": "History",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Cards dealt will appear here",
+    "sound": "Sound",
+    "soundOn": "Sound ON",
+    "soundOff": "Sound OFF",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "share": "Share",
+    "shareCopied": "Link copied",
+    "shareManual": "Copy link manually:",
+    "guideTitle": "Stage guide",
+    "guideCrowd": "Crowd mode: Everyone stands. Left hand = Lower, right hand = Higher. Press Space / → to flip. Wrong guess sits down.",
+    "guideFinal": "Double Up mode: Finalists call Lower or Higher to climb ×2 / ×4 / ×8 / ×16. After each win, choose Cash Out or Risk It.",
+    "guideKeys": "Keys: Space / → Flip · ← / → Finalist call · C Cash out · B Revive all · F Fullscreen · M Sound · Ctrl+S / ⌘S Save offline HTML.",
+    "prefTitle": "Stage settings",
+    "prefGuard": "Anti-wipeout guard",
+    "prefGuardHint": "Reshuffles ties and opening-two A/K so the room never clears in round one.",
+    "prefBasePrize": "Starting prize",
+    "prefPace": "Flip pacing",
+    "paceDrama": "Drumroll (300 ms)",
+    "paceInstant": "Instant snap",
+    "prefTheme": "Stage theme",
+    "themeLight": "Warm paper (default)",
+    "themeDark": "Dark stage",
+    "prefSound": "Sound effects",
+    "testSound": "Test",
+    "newGame": "New deck & reset",
+    "newGameConfirm": "Tap again to reset",
+    "newGameDone": "Fresh 52-card deck dealt",
+    "statsGuard": "Guard saves",
+    "statsBest": "Best cash-out",
+    "errorMsg": "Unexpected error. Reload or reset settings to recover.",
+    "errorReload": "Reload",
+    "errorReset": "Reset",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Flipping…",
+    "cardAria": "{rank} of {suit}",
+    "suitSpades": "Spades",
+    "suitHearts": "Hearts",
+    "suitDiamonds": "Diamonds",
+    "suitClubs": "Clubs",
+    "rankLowHint": "A = 1 (lowest) · K = 13 (highest)"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "feedback": "回報問題／建議／敲碗",
+    "appTitle": "高低翻倍局",
+    "metaDesc": "見好就收・高低翻倍局 — 尾牙春酒 300 人零手機舉手淘汰與獎金翻倍決賽，支援簡報筆、全螢幕與純離線投影。",
+    "tabCrowd": "全場淘汰",
+    "tabFinal": "翻倍決賽",
+    "roundLabel": "第 {n} 局",
+    "cardsLeft": "剩 {n} 張",
+    "guardOn": "保底 ON",
+    "guardOff": "保底 OFF",
+    "lower": "較小",
+    "higher": "較大",
+    "raiseLeft": "舉左手",
+    "raiseRight": "舉右手",
+    "guessLower": "猜較小",
+    "guessHigher": "猜較大",
+    "flipNext": "翻開下一張",
+    "flipReveal": "翻牌・由主持人判定",
+    "revive": "全員復活",
+    "reviveBanner": "全員復活！",
+    "reviveSub": "請全體起立，已重新開牌",
+    "resultHigher": "較大！",
+    "resultLower": "較小！",
+    "resultTie": "平手！",
+    "resultTiePush": "平手・安全續命",
+    "resultReady": "請舉左手猜小、舉右手猜大",
+    "resultReadyFinal": "選擇「猜較小」或「猜較大」拚翻倍",
+    "guardSavedTie": "保底重洗：避開平手",
+    "guardSavedExtreme": "保底重洗：避開開局 A / K",
+    "deckReshuffled": "牌堆用盡，已重新洗牌",
+    "judgePrompt": "挑戰者猜對了嗎？",
+    "judgeWin": "猜對・×{m}",
+    "judgeBust": "猜錯・歸零",
+    "cashOut": "見好就收",
+    "goDouble": "繼續拚翻倍！×{m}",
+    "winBanner": "過關！帶走 ${amount} 或繼續翻倍？",
+    "cashedOutTitle": "見好就收！×{m}",
+    "cashedOutSub": "穩穩帶走 ${amount}",
+    "grandClearTitle": "四關全通！×{m}",
+    "grandClearSub": "抱走最高獎金 ${amount}",
+    "bustTitle": "可惜猜錯・獎金歸零",
+    "bustSub": "掌聲鼓勵，換下一位挑戰",
+    "nextChallenger": "下一位挑戰者",
+    "startStep": "起跳",
+    "historyLabel": "歷史牌列",
+    "historyCount": "{n}/52",
+    "historyEmpty": "翻出的牌會依序顯示於此",
+    "sound": "音效",
+    "soundOn": "音效開",
+    "soundOff": "靜音",
+    "fullscreen": "全螢幕",
+    "exitFullscreen": "離開全螢幕",
+    "share": "分享",
+    "shareCopied": "已複製連結",
+    "shareManual": "請手動複製分享連結：",
+    "guideTitle": "舞台操作說明",
+    "guideCrowd": "全場淘汰：全體起立，舉左手猜下一張較小、舉右手猜較大。主持人按空白鍵或右鍵翻牌，猜錯即坐下。",
+    "guideFinal": "翻倍決賽：最後 1～3 人上台挑戰 ×2 / ×4 / ×8 / ×16 連勝階梯。每過一關可「見好就收」帶走獎金，或繼續拚翻倍！",
+    "guideKeys": "快捷鍵：空白鍵／→ 翻下一張 · ←／→ 決賽猜大小 · C 見好就收 · B 敗部復活 · F 全螢幕 · M 音效切換 · Ctrl+S / ⌘S 下載離線檔。",
+    "prefTitle": "舞台設定",
+    "prefGuard": "防團滅保底",
+    "prefGuardHint": "開啟時，若遇平手或開局前兩張落在 A / K 會自動重洗，避免全場一輪坐光。",
+    "prefBasePrize": "起跳獎金",
+    "prefPace": "翻牌節奏",
+    "paceDrama": "鼓點張力翻牌（0.3 秒）",
+    "paceInstant": "直接俐落翻牌",
+    "prefTheme": "舞台主題",
+    "themeLight": "暖白高對比（預設）",
+    "themeDark": "深色舞台模式",
+    "prefSound": "提示音效",
+    "testSound": "試聽",
+    "newGame": "重新洗牌開新局",
+    "newGameConfirm": "再按一次確認重置",
+    "newGameDone": "已換上全新 52 張牌堆",
+    "statsGuard": "保底觸發",
+    "statsBest": "最高見好就收",
+    "errorMsg": "發生未預期錯誤，可重新載入或重設設定後再試。",
+    "errorReload": "重新載入",
+    "errorReset": "重設設定",
+    "keyFlip": "空白鍵 / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "翻牌中…",
+    "cardAria": "{suit}{rank}",
+    "suitSpades": "黑桃",
+    "suitHearts": "紅心",
+    "suitDiamonds": "方塊",
+    "suitClubs": "梅花",
+    "rankLowHint": "A = 1（最小）· K = 13（最大）"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "feedback": "反馈问题／建议／许愿",
+    "appTitle": "高低翻倍局",
+    "metaDesc": "全场零手机举手淘汰与奖金翻倍决赛大屏工具，纯离线可用。",
+    "tabCrowd": "全场淘汰",
+    "tabFinal": "翻倍决赛",
+    "roundLabel": "第 {n} 局",
+    "cardsLeft": "剩 {n} 张",
+    "guardOn": "保底开",
+    "guardOff": "保底关",
+    "lower": "更小",
+    "higher": "更大",
+    "raiseLeft": "举左手",
+    "raiseRight": "举右手",
+    "guessLower": "猜更小",
+    "guessHigher": "猜更大",
+    "flipNext": "翻开下一张",
+    "flipReveal": "翻牌・主持人判定",
+    "revive": "全员复活",
+    "reviveBanner": "全员复活！",
+    "reviveSub": "请全体起立，已重新开牌",
+    "resultHigher": "更大！",
+    "resultLower": "更小！",
+    "resultTie": "平手！",
+    "resultTiePush": "平手・安全续命",
+    "resultReady": "举左手猜小，举右手猜大",
+    "resultReadyFinal": "选择猜更小或猜更大",
+    "guardSavedTie": "保底重洗：避开平手",
+    "guardSavedExtreme": "保底重洗：避开开局 A / K",
+    "deckReshuffled": "牌堆已重新洗牌",
+    "judgePrompt": "挑战者猜对了吗？",
+    "judgeWin": "猜对・×{m}",
+    "judgeBust": "猜错・归零",
+    "cashOut": "见好就收",
+    "goDouble": "继续拼翻倍！×{m}",
+    "winBanner": "过关！带走 ${amount} 或继续翻倍？",
+    "cashedOutTitle": "见好就收！×{m}",
+    "cashedOutSub": "带走 ${amount}",
+    "grandClearTitle": "四关全通！×{m}",
+    "grandClearSub": "最高奖金 ${amount}",
+    "bustTitle": "猜错・奖金归零",
+    "bustSub": "请下一位挑战",
+    "nextChallenger": "下一位挑战者",
+    "startStep": "起跳",
+    "historyLabel": "历史牌列",
+    "historyCount": "{n}/52",
+    "historyEmpty": "翻出的牌会显示在这里",
+    "sound": "音效",
+    "soundOn": "音效开",
+    "soundOff": "静音",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏",
+    "share": "分享",
+    "shareCopied": "已复制链接",
+    "shareManual": "请手动复制链接：",
+    "guideTitle": "舞台操作说明",
+    "guideCrowd": "全场淘汰：举左手猜更小，举右手猜更大，按空格键翻牌。",
+    "guideFinal": "翻倍决赛：连胜 ×2 / ×4 / ×8 / ×16，每过一关可见好就收或继续翻倍。",
+    "guideKeys": "快捷键：空格/→ 翻牌 · C 见好就收 · B 全员复活 · F 全屏 · M 静音。",
+    "prefTitle": "舞台设置",
+    "prefGuard": "防团灭保底",
+    "prefGuardHint": "自动重洗平手及开局前两张 A / K。",
+    "prefBasePrize": "起跳奖金",
+    "prefPace": "翻牌节奏",
+    "paceDrama": "鼓点翻牌（0.3 秒）",
+    "paceInstant": "直接翻牌",
+    "prefTheme": "舞台主题",
+    "themeLight": "暖白高对比",
+    "themeDark": "深色舞台",
+    "prefSound": "提示音效",
+    "testSound": "试听",
+    "newGame": "重新洗牌",
+    "newGameConfirm": "再按一次确认",
+    "newGameDone": "已换上新牌堆",
+    "statsGuard": "保底触发",
+    "statsBest": "最高奖金",
+    "errorMsg": "发生错误，请重新加载或重置。",
+    "errorReload": "重新加载",
+    "errorReset": "重置",
+    "keyFlip": "空格 / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "翻牌中…",
+    "cardAria": "{suit}{rank}",
+    "suitSpades": "黑桃",
+    "suitHearts": "红心",
+    "suitDiamonds": "方块",
+    "suitClubs": "梅花",
+    "rankLowHint": "A = 1（最小）· K = 13（最大）"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "appTitle": "ハイ＆ロー",
+    "metaDesc": "大人数イベント向けのオフライン ハイ＆ロー。挙手サバイバルと賞金倍増ファイナル。",
+    "tabCrowd": "全員参加",
+    "tabFinal": "倍増決勝",
+    "roundLabel": "第 {n} 局",
+    "cardsLeft": "残り {n}",
+    "guardOn": "ガード ON",
+    "guardOff": "ガード OFF",
+    "lower": "ロー",
+    "higher": "ハイ",
+    "raiseLeft": "左手",
+    "raiseRight": "右手",
+    "guessLower": "ローを選ぶ",
+    "guessHigher": "ハイを選ぶ",
+    "flipNext": "次のカード",
+    "flipReveal": "めくる（司会判定）",
+    "revive": "全員復活",
+    "reviveBanner": "全員復活！",
+    "reviveSub": "もう一度立ち上がってください",
+    "resultHigher": "ハイ！",
+    "resultLower": "ロー！",
+    "resultTie": "引き分け",
+    "resultTiePush": "引き分け・セーフ",
+    "resultReady": "左手でロー、右手でハイ",
+    "resultReadyFinal": "ローかハイを選んでください",
+    "guardSavedTie": "引き分けを再抽選",
+    "guardSavedExtreme": "序盤の A / K を回避",
+    "deckReshuffled": "山札をシャッフルしました",
+    "judgePrompt": "予想は当たりましたか？",
+    "judgeWin": "正解・×{m}",
+    "judgeBust": "不正解・リセット",
+    "cashOut": "確定する",
+    "goDouble": "続行・×{m}",
+    "winBanner": "クリア！${amount} を確定か倍増か？",
+    "cashedOutTitle": "獲得確定 ×{m}",
+    "cashedOutSub": "${amount} を獲得",
+    "grandClearTitle": "完全制覇 ×{m}",
+    "grandClearSub": "賞金 ${amount}",
+    "bustTitle": "残念・賞金リセット",
+    "bustSub": "次の挑戦者へ",
+    "nextChallenger": "次の挑戦者",
+    "startStep": "開始",
+    "historyLabel": "履歴",
+    "historyCount": "{n}/52",
+    "historyEmpty": "出たカードがここに並びます",
+    "sound": "音",
+    "soundOn": "音 ON",
+    "soundOff": "消音",
+    "fullscreen": "全画面",
+    "exitFullscreen": "全画面終了",
+    "share": "共有",
+    "shareCopied": "リンクをコピーしました",
+    "shareManual": "リンクをコピーしてください：",
+    "guideTitle": "操作ガイド",
+    "guideCrowd": "全員参加：左手=ロー、右手=ハイ。スペース／→キーでカードをめくります。",
+    "guideFinal": "倍増決勝：×2 / ×4 / ×8 / ×16 に挑戦。勝つたびに確定か続行か選べます。",
+    "guideKeys": "キー：Space/→ めくる · C 確定 · B 全員復活 · F 全画面 · M 消音。",
+    "prefTitle": "ステージ設定",
+    "prefGuard": "全滅防止ガード",
+    "prefGuardHint": "引き分けと序盤2枚の A / K を自動で再抽選します。",
+    "prefBasePrize": "開始賞金",
+    "prefPace": "めくり演出",
+    "paceDrama": "ドラムロール（0.3秒）",
+    "paceInstant": "即座に表示",
+    "prefTheme": "テーマ",
+    "themeLight": "ウォームホワイト",
+    "themeDark": "ダークステージ",
+    "prefSound": "効果音",
+    "testSound": "試聴",
+    "newGame": "シャッフルし直す",
+    "newGameConfirm": "もう一度押して確定",
+    "newGameDone": "新しい山札を配りました",
+    "statsGuard": "ガード作動",
+    "statsBest": "最高獲得",
+    "errorMsg": "エラーが発生しました。再読み込みしてください。",
+    "errorReload": "再読み込み",
+    "errorReset": "リセット",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "判定中…",
+    "cardAria": "{suit}の{rank}",
+    "suitSpades": "スペード",
+    "suitHearts": "ハート",
+    "suitDiamonds": "ダイヤ",
+    "suitClubs": "クラブ",
+    "rankLowHint": "A = 1（最小）・K = 13（最大）"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "appTitle": "하이로우 스테이지",
+    "metaDesc": "300명 무대용 오프라인 하이로우 카드 게임.",
+    "tabCrowd": "전체 탈락전",
+    "tabFinal": "배수 결승",
+    "roundLabel": "{n}라운드",
+    "cardsLeft": "{n}장 남음",
+    "guardOn": "보호 ON",
+    "guardOff": "보호 OFF",
+    "lower": "로우",
+    "higher": "하이",
+    "raiseLeft": "왼손",
+    "raiseRight": "오른손",
+    "guessLower": "로우 선택",
+    "guessHigher": "하이 선택",
+    "flipNext": "다음 카드",
+    "flipReveal": "오픈 (사회자 판정)",
+    "revive": "전원 부활",
+    "reviveBanner": "전원 부활!",
+    "reviveSub": "모두 일어나세요",
+    "resultHigher": "하이!",
+    "resultLower": "로우!",
+    "resultTie": "무승부!",
+    "resultTiePush": "무승부・세이프",
+    "resultReady": "왼손 로우, 오른손 하이",
+    "resultReadyFinal": "로우 또는 하이를 선택하세요",
+    "guardSavedTie": "무승부 자동 재추첨",
+    "guardSavedExtreme": "초반 A / K 자동 회피",
+    "deckReshuffled": "덱을 다시 섞었습니다",
+    "judgePrompt": "정답을 맞혔나요?",
+    "judgeWin": "정답 · ×{m}",
+    "judgeBust": "오답 · 초기화",
+    "cashOut": "상금 확정",
+    "goDouble": "도전 · ×{m}",
+    "winBanner": "성공! ${amount} 확정 또는 계속?",
+    "cashedOutTitle": "확정 ×{m}",
+    "cashedOutSub": "${amount} 획득",
+    "grandClearTitle": "4연승 달성 ×{m}",
+    "grandClearSub": "상금 ${amount}",
+    "bustTitle": "아쉽습니다 · 초기화",
+    "bustSub": "다음 도전자에게",
+    "nextChallenger": "다음 도전자",
+    "startStep": "시작",
+    "historyLabel": "기록",
+    "historyCount": "{n}/52",
+    "historyEmpty": "나온 카드가 여기에 표시됩니다",
+    "sound": "소리",
+    "soundOn": "소리 ON",
+    "soundOff": "음소거",
+    "fullscreen": "전체화면",
+    "exitFullscreen": "창 모드",
+    "share": "공유",
+    "shareCopied": "링크 복사됨",
+    "shareManual": "링크를 복사하세요:",
+    "guideTitle": "무대 안내",
+    "guideCrowd": "왼손 로우, 오른손 하이. Space/→ 키로 다음 카드를 엽니다.",
+    "guideFinal": "×2 / ×4 / ×8 / ×16 도전. 승리 후 확정하거나 계속 도전합니다.",
+    "guideKeys": "단축키: Space/→ 오픈 · C 확정 · B 부활 · F 전체화면 · M 음소거.",
+    "prefTitle": "무대 설정",
+    "prefGuard": "전멸 방지 보호",
+    "prefGuardHint": "무승부 및 초반 2장의 A / K를 자동 재추첨합니다.",
+    "prefBasePrize": "시작 상금",
+    "prefPace": "오픈 속도",
+    "paceDrama": "드럼롤 (0.3초)",
+    "paceInstant": "즉시 오픈",
+    "prefTheme": "테마",
+    "themeLight": "따뜻한 밝은 톤",
+    "themeDark": "다크 스테이지",
+    "prefSound": "효과음",
+    "testSound": "테스트",
+    "newGame": "새로 섞기",
+    "newGameConfirm": "다시 눌러 확인",
+    "newGameDone": "새 52장 덱 준비됨",
+    "statsGuard": "보호 횟수",
+    "statsBest": "최고 상금",
+    "errorMsg": "오류가 발생했습니다.",
+    "errorReload": "새로고침",
+    "errorReset": "재설정",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "오픈 중…",
+    "cardAria": "{suit} {rank}",
+    "suitSpades": "스페이드",
+    "suitHearts": "하트",
+    "suitDiamonds": "다이아",
+    "suitClubs": "클로버",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "appTitle": "Mayor o Menor",
+    "metaDesc": "Juego de escenario sin conexión para eventos masivos.",
+    "tabCrowd": "Público",
+    "tabFinal": "Doble o nada",
+    "roundLabel": "Ronda {n}",
+    "cardsLeft": "{n} rest.",
+    "guardOn": "Guardia ON",
+    "guardOff": "Guardia OFF",
+    "lower": "MENOR",
+    "higher": "MAYOR",
+    "raiseLeft": "Mano izq.",
+    "raiseRight": "Mano der.",
+    "guessLower": "Elegir menor",
+    "guessHigher": "Elegir mayor",
+    "flipNext": "Siguiente carta",
+    "flipReveal": "Voltear (decisión)",
+    "revive": "Revivir todos",
+    "reviveBanner": "¡Todos vuelven!",
+    "reviveSub": "De pie con carta nueva",
+    "resultHigher": "¡MAYOR!",
+    "resultLower": "¡MENOR!",
+    "resultTie": "¡EMPATE!",
+    "resultTiePush": "EMPATE · Siguen",
+    "resultReady": "Izquierda menor, derecha mayor",
+    "resultReadyFinal": "Elige menor o mayor",
+    "guardSavedTie": "Empate rebarajado",
+    "guardSavedExtreme": "A/K inicial evitado",
+    "deckReshuffled": "Mazo rebarajado",
+    "judgePrompt": "¿Acertó el finalista?",
+    "judgeWin": "Acierto · ×{m}",
+    "judgeBust": "Fallo · $0",
+    "cashOut": "Retirarse",
+    "goDouble": "Seguir · ×{m}",
+    "winBanner": "¡Bien! ¿Retirar ${amount} o seguir?",
+    "cashedOutTitle": "Retirado ×{m}",
+    "cashedOutSub": "Premio ${amount}",
+    "grandClearTitle": "¡Pleno ×{m}!",
+    "grandClearSub": "Premio mayor ${amount}",
+    "bustTitle": "Falló · $0",
+    "bustSub": "Siguiente participante",
+    "nextChallenger": "Siguiente",
+    "startStep": "Base",
+    "historyLabel": "Historial",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Las cartas salen aquí",
+    "sound": "Sonido",
+    "soundOn": "Sonido ON",
+    "soundOff": "Silencio",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado",
+    "shareManual": "Copia el enlace:",
+    "guideTitle": "Guía",
+    "guideCrowd": "Mano izq. = menor, mano der. = mayor. Espacio/→ voltea.",
+    "guideFinal": "Racha ×2 / ×4 / ×8 / ×16. Retírate o sigue.",
+    "guideKeys": "Atajos: Space/→ voltear · C retirar · B revivir · F pantalla · M sonido.",
+    "prefTitle": "Ajustes",
+    "prefGuard": "Protección anti-cero",
+    "prefGuardHint": "Rebaraja empates y A/K en las dos primeras cartas.",
+    "prefBasePrize": "Premio base",
+    "prefPace": "Ritmo",
+    "paceDrama": "Redoble (0,3 s)",
+    "paceInstant": "Instantáneo",
+    "prefTheme": "Tema",
+    "themeLight": "Papel claro",
+    "themeDark": "Escenario oscuro",
+    "prefSound": "Efectos",
+    "testSound": "Probar",
+    "newGame": "Nuevo mazo",
+    "newGameConfirm": "Pulsa otra vez",
+    "newGameDone": "Mazo nuevo listo",
+    "statsGuard": "Rescates",
+    "statsBest": "Mejor retiro",
+    "errorMsg": "Error inesperado.",
+    "errorReload": "Recargar",
+    "errorReset": "Restablecer",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Volteando…",
+    "cardAria": "{rank} de {suit}",
+    "suitSpades": "picas",
+    "suitHearts": "corazones",
+    "suitDiamonds": "diamantes",
+    "suitClubs": "tréboles",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "appTitle": "Maior ou Menor",
+    "metaDesc": "Jogo offline de palco para grandes eventos.",
+    "tabCrowd": "Plateia",
+    "tabFinal": "Dobrar",
+    "roundLabel": "Rodada {n}",
+    "cardsLeft": "{n} rest.",
+    "guardOn": "Proteção ON",
+    "guardOff": "Proteção OFF",
+    "lower": "MENOR",
+    "higher": "MAIOR",
+    "raiseLeft": "Mão esq.",
+    "raiseRight": "Mão dir.",
+    "guessLower": "Apostar menor",
+    "guessHigher": "Apostar maior",
+    "flipNext": "Próxima carta",
+    "flipReveal": "Virar carta",
+    "revive": "Reviver todos",
+    "reviveBanner": "Todos de volta!",
+    "reviveSub": "Nova carta na mesa",
+    "resultHigher": "MAIOR!",
+    "resultLower": "MENOR!",
+    "resultTie": "EMPATE!",
+    "resultTiePush": "EMPATE · Salvo",
+    "resultReady": "Esquerda menor, direita maior",
+    "resultReadyFinal": "Escolha menor ou maior",
+    "guardSavedTie": "Empate reembaralhado",
+    "guardSavedExtreme": "A/K inicial evitado",
+    "deckReshuffled": "Baralho reembaralhado",
+    "judgePrompt": "Acertou?",
+    "judgeWin": "Acertou · ×{m}",
+    "judgeBust": "Errou · $0",
+    "cashOut": "Garantir",
+    "goDouble": "Arriscar · ×{m}",
+    "winBanner": "Boa! Garantir ${amount} ou dobrar?",
+    "cashedOutTitle": "Garantido ×{m}",
+    "cashedOutSub": "Prêmio ${amount}",
+    "grandClearTitle": "Total ×{m}!",
+    "grandClearSub": "Prêmio máximo ${amount}",
+    "bustTitle": "Perdeu · $0",
+    "bustSub": "Próximo desafiante",
+    "nextChallenger": "Próximo",
+    "startStep": "Base",
+    "historyLabel": "Histórico",
+    "historyCount": "{n}/52",
+    "historyEmpty": "As cartas aparecem aqui",
+    "sound": "Som",
+    "soundOn": "Som ON",
+    "soundOff": "Mudo",
+    "fullscreen": "Tela cheia",
+    "exitFullscreen": "Sair",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado",
+    "shareManual": "Copie o link:",
+    "guideTitle": "Guia",
+    "guideCrowd": "Mão esq. = menor, dir. = maior. Espaço/→ vira.",
+    "guideFinal": "Escada ×2 / ×4 / ×8 / ×16. Garanta ou dobre.",
+    "guideKeys": "Atalhos: Space/→ virar · C garantir · B reviver · F tela cheia · M mudo.",
+    "prefTitle": "Ajustes",
+    "prefGuard": "Proteção contra eliminação total",
+    "prefGuardHint": "Reembaralha empates e A/K nas duas primeiras.",
+    "prefBasePrize": "Prêmio inicial",
+    "prefPace": "Ritmo",
+    "paceDrama": "Rufar (0,3 s)",
+    "paceInstant": "Instantâneo",
+    "prefTheme": "Tema",
+    "themeLight": "Papel claro",
+    "themeDark": "Palco escuro",
+    "prefSound": "Efeitos",
+    "testSound": "Testar",
+    "newGame": "Novo baralho",
+    "newGameConfirm": "Toque novamente",
+    "newGameDone": "Novo baralho pronto",
+    "statsGuard": "Proteções",
+    "statsBest": "Melhor prêmio",
+    "errorMsg": "Erro inesperado.",
+    "errorReload": "Recarregar",
+    "errorReset": "Redefinir",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Virando…",
+    "cardAria": "{rank} de {suit}",
+    "suitSpades": "espadas",
+    "suitHearts": "copas",
+    "suitDiamonds": "ouros",
+    "suitClubs": "paus",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "appTitle": "Plus ou Moins",
+    "metaDesc": "Jeu de scène hors ligne pour grand public.",
+    "tabCrowd": "Public",
+    "tabFinal": "Quitte ou double",
+    "roundLabel": "Manche {n}",
+    "cardsLeft": "{n} rest.",
+    "guardOn": "Garde ON",
+    "guardOff": "Garde OFF",
+    "lower": "MOINS",
+    "higher": "PLUS",
+    "raiseLeft": "Main gauche",
+    "raiseRight": "Main droite",
+    "guessLower": "Dire moins",
+    "guessHigher": "Dire plus",
+    "flipNext": "Carte suivante",
+    "flipReveal": "Retourner",
+    "revive": "Tous repêchés",
+    "reviveBanner": "Tout le monde revient !",
+    "reviveSub": "Nouvelle carte distribuée",
+    "resultHigher": "PLUS !",
+    "resultLower": "MOINS !",
+    "resultTie": "ÉGALITÉ !",
+    "resultTiePush": "ÉGALITÉ · Sauf",
+    "resultReady": "Gauche moins, droite plus",
+    "resultReadyFinal": "Choisissez moins ou plus",
+    "guardSavedTie": "Égalité remélangée",
+    "guardSavedExtreme": "A/R initial évité",
+    "deckReshuffled": "Paquet remélangé",
+    "judgePrompt": "Bonne réponse ?",
+    "judgeWin": "Gagné · ×{m}",
+    "judgeBust": "Perdu · 0",
+    "cashOut": "Encaisser",
+    "goDouble": "Doubler · ×{m}",
+    "winBanner": "Bravo ! Encaisser ${amount} ou doubler ?",
+    "cashedOutTitle": "Encaissé ×{m}",
+    "cashedOutSub": "Gain ${amount}",
+    "grandClearTitle": "Carton plein ×{m}",
+    "grandClearSub": "Super gain ${amount}",
+    "bustTitle": "Manqué · 0",
+    "bustSub": "Joueur suivant",
+    "nextChallenger": "Suivant",
+    "startStep": "Base",
+    "historyLabel": "Historique",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Les cartes tirées apparaissent ici",
+    "sound": "Son",
+    "soundOn": "Son ON",
+    "soundOff": "Muet",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter",
+    "share": "Partager",
+    "shareCopied": "Lien copié",
+    "shareManual": "Copiez le lien :",
+    "guideTitle": "Guide",
+    "guideCrowd": "Main gauche = moins, droite = plus. Espace/→ retourne.",
+    "guideFinal": "Paliers ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "Raccourcis : Space/→ · C encaisser · B repêcher · F écran · M son.",
+    "prefTitle": "Réglages",
+    "prefGuard": "Garde anti-hécatombe",
+    "prefGuardHint": "Remélange égalités et A/R initiaux.",
+    "prefBasePrize": "Mise de départ",
+    "prefPace": "Rythme",
+    "paceDrama": "Roulement (0,3 s)",
+    "paceInstant": "Instantané",
+    "prefTheme": "Thème",
+    "themeLight": "Papier clair",
+    "themeDark": "Scène sombre",
+    "prefSound": "Effets",
+    "testSound": "Tester",
+    "newGame": "Nouveau paquet",
+    "newGameConfirm": "Confirmer",
+    "newGameDone": "Nouveau paquet prêt",
+    "statsGuard": "Sauvetages",
+    "statsBest": "Meilleur gain",
+    "errorMsg": "Erreur inattendue.",
+    "errorReload": "Recharger",
+    "errorReset": "Réinitialiser",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Tirage…",
+    "cardAria": "{rank} de {suit}",
+    "suitSpades": "pique",
+    "suitHearts": "cœur",
+    "suitDiamonds": "carreau",
+    "suitClubs": "trèfle",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "appTitle": "Höher oder Tiefer",
+    "metaDesc": "Offline-Bühnenspiel für große Veranstaltungen.",
+    "tabCrowd": "Publikum",
+    "tabFinal": "Verdoppeln",
+    "roundLabel": "Runde {n}",
+    "cardsLeft": "Noch {n}",
+    "guardOn": "Schutz AN",
+    "guardOff": "Schutz AUS",
+    "lower": "TIEFER",
+    "higher": "HÖHER",
+    "raiseLeft": "Linke Hand",
+    "raiseRight": "Rechte Hand",
+    "guessLower": "Tiefer tippen",
+    "guessHigher": "Höher tippen",
+    "flipNext": "Nächste Karte",
+    "flipReveal": "Aufdecken",
+    "revive": "Alle zurück",
+    "reviveBanner": "Alle wieder drin!",
+    "reviveSub": "Bitte wieder aufstehen",
+    "resultHigher": "HÖHER!",
+    "resultLower": "TIEFER!",
+    "resultTie": "GLEICHSTAND!",
+    "resultTiePush": "GLEICHSTAND · Weiter",
+    "resultReady": "Links tiefer, rechts höher",
+    "resultReadyFinal": "Tiefer oder höher wählen",
+    "guardSavedTie": "Gleichstand neu gemischt",
+    "guardSavedExtreme": "Start-A/K vermieden",
+    "deckReshuffled": "Karten neu gemischt",
+    "judgePrompt": "Richtig getippt?",
+    "judgeWin": "Richtig · ×{m}",
+    "judgeBust": "Falsch · 0",
+    "cashOut": "Auszahlen",
+    "goDouble": "Riskieren · ×{m}",
+    "winBanner": "Treffer! ${amount} sichern oder weiter?",
+    "cashedOutTitle": "Gesichert ×{m}",
+    "cashedOutSub": "Gewinn ${amount}",
+    "grandClearTitle": "Alles gewonnen ×{m}",
+    "grandClearSub": "Hauptgewinn ${amount}",
+    "bustTitle": "Daneben · 0",
+    "bustSub": "Nächster Kandidat",
+    "nextChallenger": "Nächster",
+    "startStep": "Start",
+    "historyLabel": "Verlauf",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Gespielte Karten erscheinen hier",
+    "sound": "Ton",
+    "soundOn": "Ton AN",
+    "soundOff": "Stumm",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Beenden",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert",
+    "shareManual": "Link kopieren:",
+    "guideTitle": "Anleitung",
+    "guideCrowd": "Links tiefer, rechts höher. Leertaste/→ deckt auf.",
+    "guideFinal": "Leiter ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "Tasten: Space/→ · C sichern · B alle zurück · F Vollbild · M Ton.",
+    "prefTitle": "Einstellungen",
+    "prefGuard": "Ausfall-Schutz",
+    "prefGuardHint": "Mischt Gleichstände und Start-A/K neu.",
+    "prefBasePrize": "Startbetrag",
+    "prefPace": "Tempo",
+    "paceDrama": "Trommelwirbel (0,3 s)",
+    "paceInstant": "Sofort",
+    "prefTheme": "Design",
+    "themeLight": "Warmweiß",
+    "themeDark": "Dunkle Bühne",
+    "prefSound": "Effekte",
+    "testSound": "Test",
+    "newGame": "Neues Deck",
+    "newGameConfirm": "Erneut tippen",
+    "newGameDone": "Neu gemischt",
+    "statsGuard": "Schutz aktiv",
+    "statsBest": "Bester Gewinn",
+    "errorMsg": "Unerwarteter Fehler.",
+    "errorReload": "Neu laden",
+    "errorReset": "Zurücksetzen",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Zieht…",
+    "cardAria": "{suit} {rank}",
+    "suitSpades": "Pik",
+    "suitHearts": "Herz",
+    "suitDiamonds": "Karo",
+    "suitClubs": "Kreuz",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "appTitle": "Più o Meno",
+    "metaDesc": "Gioco da palco offline per grandi eventi.",
+    "tabCrowd": "Pubblico",
+    "tabFinal": "Raddoppia",
+    "roundLabel": "Round {n}",
+    "cardsLeft": "{n} rim.",
+    "guardOn": "Scudo ON",
+    "guardOff": "Scudo OFF",
+    "lower": "MENO",
+    "higher": "PIÙ",
+    "raiseLeft": "Mano sx",
+    "raiseRight": "Mano dx",
+    "guessLower": "Scegli meno",
+    "guessHigher": "Scegli più",
+    "flipNext": "Prossima carta",
+    "flipReveal": "Gira carta",
+    "revive": "Ripesca tutti",
+    "reviveBanner": "Tutti di nuovo in gioco!",
+    "reviveSub": "Nuova carta servita",
+    "resultHigher": "PIÙ!",
+    "resultLower": "MENO!",
+    "resultTie": "PARITÀ!",
+    "resultTiePush": "PARITÀ · Salvi",
+    "resultReady": "Sinistra meno, destra più",
+    "resultReadyFinal": "Scegli meno o più",
+    "guardSavedTie": "Parità rimescolata",
+    "guardSavedExtreme": "A/K iniziale evitato",
+    "deckReshuffled": "Mazzo rimescolato",
+    "judgePrompt": "Risposta esatta?",
+    "judgeWin": "Giusto · ×{m}",
+    "judgeBust": "Perso · 0",
+    "cashOut": "Incassa",
+    "goDouble": "Rischia · ×{m}",
+    "winBanner": "Preso! Incassare ${amount} o raddoppiare?",
+    "cashedOutTitle": "Incassato ×{m}",
+    "cashedOutSub": "Premio ${amount}",
+    "grandClearTitle": "Poker ×{m}!",
+    "grandClearSub": "Premio ${amount}",
+    "bustTitle": "Perso · 0",
+    "bustSub": "Prossimo sfidante",
+    "nextChallenger": "Prossimo",
+    "startStep": "Base",
+    "historyLabel": "Storico",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Le carte uscite appaiono qui",
+    "sound": "Audio",
+    "soundOn": "Audio ON",
+    "soundOff": "Muto",
+    "fullscreen": "Schermo intero",
+    "exitFullscreen": "Esci",
+    "share": "Condividi",
+    "shareCopied": "Link copiato",
+    "shareManual": "Copia il link:",
+    "guideTitle": "Guida",
+    "guideCrowd": "Sx meno, dx più. Spazio/→ gira.",
+    "guideFinal": "Scala ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "Tasti: Space/→ · C incassa · B ripesca · F intero · M muto.",
+    "prefTitle": "Impostazioni",
+    "prefGuard": "Protezione anti-azzeramento",
+    "prefGuardHint": "Rimescola parità e A/K iniziali.",
+    "prefBasePrize": "Premio base",
+    "prefPace": "Ritmo",
+    "paceDrama": "Rullo (0,3 s)",
+    "paceInstant": "Istantaneo",
+    "prefTheme": "Tema",
+    "themeLight": "Carta chiara",
+    "themeDark": "Palco scuro",
+    "prefSound": "Effetti",
+    "testSound": "Prova",
+    "newGame": "Nuovo mazzo",
+    "newGameConfirm": "Conferma",
+    "newGameDone": "Mazzo pronto",
+    "statsGuard": "Interventi",
+    "statsBest": "Miglior premio",
+    "errorMsg": "Errore imprevisto.",
+    "errorReload": "Ricarica",
+    "errorReset": "Reimposta",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Giro…",
+    "cardAria": "{rank} di {suit}",
+    "suitSpades": "picche",
+    "suitHearts": "cuori",
+    "suitDiamonds": "quadri",
+    "suitClubs": "fiori",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "appTitle": "Больше или меньше",
+    "metaDesc": "Офлайн-игра для зала и удвоения приза.",
+    "tabCrowd": "Зал",
+    "tabFinal": "Удвоение",
+    "roundLabel": "Раунд {n}",
+    "cardsLeft": "Ост. {n}",
+    "guardOn": "Защита ВКЛ",
+    "guardOff": "Защита ВЫКЛ",
+    "lower": "МЕНЬШЕ",
+    "higher": "БОЛЬШЕ",
+    "raiseLeft": "Левая рука",
+    "raiseRight": "Правая рука",
+    "guessLower": "Меньше",
+    "guessHigher": "Больше",
+    "flipNext": "Следующая карта",
+    "flipReveal": "Открыть",
+    "revive": "Вернуть всех",
+    "reviveBanner": "Все в игре!",
+    "reviveSub": "Новая карта открыта",
+    "resultHigher": "БОЛЬШЕ!",
+    "resultLower": "МЕНЬШЕ!",
+    "resultTie": "НИЧЬЯ!",
+    "resultTiePush": "НИЧЬЯ · Безопасно",
+    "resultReady": "Слева меньше, справа больше",
+    "resultReadyFinal": "Выберите меньше или больше",
+    "guardSavedTie": "Ничья перетасована",
+    "guardSavedExtreme": "Стартовый A/K заменён",
+    "deckReshuffled": "Колода перетасована",
+    "judgePrompt": "Угадал?",
+    "judgeWin": "Верно · ×{m}",
+    "judgeBust": "Мимо · 0",
+    "cashOut": "Забрать",
+    "goDouble": "Рискнуть · ×{m}",
+    "winBanner": "Есть! Забрать ${amount} или дальше?",
+    "cashedOutTitle": "Забрано ×{m}",
+    "cashedOutSub": "Приз ${amount}",
+    "grandClearTitle": "Победа ×{m}",
+    "grandClearSub": "Приз ${amount}",
+    "bustTitle": "Мимо · 0",
+    "bustSub": "Следующий игрок",
+    "nextChallenger": "Следующий",
+    "startStep": "Старт",
+    "historyLabel": "История",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Выпавшие карты появятся здесь",
+    "sound": "Звук",
+    "soundOn": "Звук ВКЛ",
+    "soundOff": "Тишина",
+    "fullscreen": "Полный экран",
+    "exitFullscreen": "Выход",
+    "share": "Поделиться",
+    "shareCopied": "Ссылка скопирована",
+    "shareManual": "Скопируйте ссылку:",
+    "guideTitle": "Правила",
+    "guideCrowd": "Левая — меньше, правая — больше. Пробел/→ открывает.",
+    "guideFinal": "Лесенка ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "Клавиши: Space/→ · C забрать · B вернуть · F экран · M звук.",
+    "prefTitle": "Настройки",
+    "prefGuard": "Защита от обнуления",
+    "prefGuardHint": "Перетасовывает ничьи и A/K в начале.",
+    "prefBasePrize": "Стартовый приз",
+    "prefPace": "Темп",
+    "paceDrama": "Барабан (0,3 с)",
+    "paceInstant": "Мгновенно",
+    "prefTheme": "Тема",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная сцена",
+    "prefSound": "Эффекты",
+    "testSound": "Тест",
+    "newGame": "Новая колода",
+    "newGameConfirm": "Подтвердить",
+    "newGameDone": "Новая колода готова",
+    "statsGuard": "Спасения",
+    "statsBest": "Лучший приз",
+    "errorMsg": "Непредвиденная ошибка.",
+    "errorReload": "Обновить",
+    "errorReset": "Сбросить",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Открываем…",
+    "cardAria": "{rank} {suit}",
+    "suitSpades": "пик",
+    "suitHearts": "червей",
+    "suitDiamonds": "бубен",
+    "suitClubs": "треф",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "appTitle": "Büyük mü Küçük mü",
+    "metaDesc": "Etkinlikler için çevrimdışı sahne oyunu.",
+    "tabCrowd": "Salon",
+    "tabFinal": "İkiye Katla",
+    "roundLabel": "Tur {n}",
+    "cardsLeft": "{n} kaldı",
+    "guardOn": "Koruma AÇIK",
+    "guardOff": "Koruma KAPALI",
+    "lower": "KÜÇÜK",
+    "higher": "BÜYÜK",
+    "raiseLeft": "Sol el",
+    "raiseRight": "Sağ el",
+    "guessLower": "Küçük de",
+    "guessHigher": "Büyük de",
+    "flipNext": "Sonraki kart",
+    "flipReveal": "Aç",
+    "revive": "Herkesi döndür",
+    "reviveBanner": "Herkes oyunda!",
+    "reviveSub": "Yeni kart açıldı",
+    "resultHigher": "BÜYÜK!",
+    "resultLower": "KÜÇÜK!",
+    "resultTie": "EŞİT!",
+    "resultTiePush": "EŞİT · Devam",
+    "resultReady": "Sol küçük, sağ büyük",
+    "resultReadyFinal": "Küçük veya büyük seç",
+    "guardSavedTie": "Eşitlik yeniden karıldı",
+    "guardSavedExtreme": "İlk A/K atlandı",
+    "deckReshuffled": "Deste karıldı",
+    "judgePrompt": "Doğru bildi mi?",
+    "judgeWin": "Doğru · ×{m}",
+    "judgeBust": "Yanlış · 0",
+    "cashOut": "Al ve dur",
+    "goDouble": "Devam · ×{m}",
+    "winBanner": "Tebrikler! ${amount} al mı devam mı?",
+    "cashedOutTitle": "Alındı ×{m}",
+    "cashedOutSub": "Ödül ${amount}",
+    "grandClearTitle": "Tam galibiyet ×{m}",
+    "grandClearSub": "Ödül ${amount}",
+    "bustTitle": "Kaybetti · 0",
+    "bustSub": "Sıradaki yarışmacı",
+    "nextChallenger": "Sıradaki",
+    "startStep": "Başla",
+    "historyLabel": "Geçmiş",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Açılan kartlar burada görünür",
+    "sound": "Ses",
+    "soundOn": "Ses AÇIK",
+    "soundOff": "Sessiz",
+    "fullscreen": "Tam ekran",
+    "exitFullscreen": "Çıkış",
+    "share": "Paylaş",
+    "shareCopied": "Bağlantı kopyalandı",
+    "shareManual": "Bağlantıyı kopyala:",
+    "guideTitle": "Rehber",
+    "guideCrowd": "Sol küçük, sağ büyük. Boşluk/→ kart açar.",
+    "guideFinal": "×2 / ×4 / ×8 / ×16 merdiveni.",
+    "guideKeys": "Tuşlar: Space/→ · C al · B canlandır · F tam ekran · M ses.",
+    "prefTitle": "Ayarlar",
+    "prefGuard": "Toplu eleme koruması",
+    "prefGuardHint": "Eşitlikleri ve ilk A/K kartlarını yeniler.",
+    "prefBasePrize": "Başlangıç ödülü",
+    "prefPace": "Tempo",
+    "paceDrama": "Trampet (0,3 sn)",
+    "paceInstant": "Anında",
+    "prefTheme": "Tema",
+    "themeLight": "Açık kağıt",
+    "themeDark": "Koyu sahne",
+    "prefSound": "Efektler",
+    "testSound": "Dene",
+    "newGame": "Yeni deste",
+    "newGameConfirm": "Onayla",
+    "newGameDone": "Deste hazır",
+    "statsGuard": "Koruma",
+    "statsBest": "En iyi ödül",
+    "errorMsg": "Beklenmeyen hata.",
+    "errorReload": "Yenile",
+    "errorReset": "Sıfırla",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Açılıyor…",
+    "cardAria": "{suit} {rank}",
+    "suitSpades": "maça",
+    "suitHearts": "kupa",
+    "suitDiamonds": "karo",
+    "suitClubs": "sinek",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "appTitle": "أعلى أم أدنى",
+    "metaDesc": "لعبة مسرح بدون إنترنت للفعاليات الكبرى.",
+    "tabCrowd": "الجمهور",
+    "tabFinal": "مضاعفة",
+    "roundLabel": "الجولة {n}",
+    "cardsLeft": "متبقٍ {n}",
+    "guardOn": "الحماية مفعلة",
+    "guardOff": "الحماية متوقفة",
+    "lower": "أدنى",
+    "higher": "أعلى",
+    "raiseLeft": "اليد اليسرى",
+    "raiseRight": "اليد اليمنى",
+    "guessLower": "اختر أدنى",
+    "guessHigher": "اختر أعلى",
+    "flipNext": "الورقة التالية",
+    "flipReveal": "كشف الورقة",
+    "revive": "إرجاع الجميع",
+    "reviveBanner": "عودة الجميع!",
+    "reviveSub": "ورقة جديدة على الطاولة",
+    "resultHigher": "أعلى!",
+    "resultLower": "أدنى!",
+    "resultTie": "تعادل!",
+    "resultTiePush": "تعادل · أمان",
+    "resultReady": "اليسرى أدنى، اليمنى أعلى",
+    "resultReadyFinal": "اختر أدنى أو أعلى",
+    "guardSavedTie": "أعيد خلط التعادل",
+    "guardSavedExtreme": "تجنب A/K في البداية",
+    "deckReshuffled": "أعيد خلط الرزمة",
+    "judgePrompt": "هل أصاب المتسابق؟",
+    "judgeWin": "صحيح · ×{m}",
+    "judgeBust": "خطأ · 0",
+    "cashOut": "انسحاب آمن",
+    "goDouble": "مضاعفة · ×{m}",
+    "winBanner": "أحسنت! سحب ${amount} أم المضاعفة؟",
+    "cashedOutTitle": "تم السحب ×{m}",
+    "cashedOutSub": "الجائزة ${amount}",
+    "grandClearTitle": "فوز كامل ×{m}",
+    "grandClearSub": "الجائزة الكبرى ${amount}",
+    "bustTitle": "خسارة · 0",
+    "bustSub": "المتسابق التالي",
+    "nextChallenger": "التالي",
+    "startStep": "البداية",
+    "historyLabel": "السجل",
+    "historyCount": "{n}/52",
+    "historyEmpty": "ستظهر الأوراق هنا",
+    "sound": "الصوت",
+    "soundOn": "الصوت يعمل",
+    "soundOff": "صامت",
+    "fullscreen": "ملء الشاشة",
+    "exitFullscreen": "إنهاء",
+    "share": "مشاركة",
+    "shareCopied": "تم نسخ الرابط",
+    "shareManual": "انسخ الرابط يدويًا:",
+    "guideTitle": "الدليل",
+    "guideCrowd": "اليسرى أدنى، اليمنى أعلى. مسافة/→ للكشف.",
+    "guideFinal": "مضاعفات ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "مفاتيح: Space/→ · C سحب · B إرجاع · F شاشة · M صوت.",
+    "prefTitle": "الإعدادات",
+    "prefGuard": "حماية الجمهور",
+    "prefGuardHint": "يعيد خلط التعادل وA/K في البداية.",
+    "prefBasePrize": "الجائزة الأساسية",
+    "prefPace": "السرعة",
+    "paceDrama": "إيقاع تشويق (0.3 ث)",
+    "paceInstant": "فوري",
+    "prefTheme": "المظهر",
+    "themeLight": "فاتح",
+    "themeDark": "مسرح داكن",
+    "prefSound": "المؤثرات",
+    "testSound": "تجربة",
+    "newGame": "رزمة جديدة",
+    "newGameConfirm": "اضغط للتأكيد",
+    "newGameDone": "تم تجهيز رزمة جديدة",
+    "statsGuard": "مرات الحماية",
+    "statsBest": "أعلى جائزة",
+    "errorMsg": "حدث خطأ غير متوقع.",
+    "errorReload": "إعادة تحميل",
+    "errorReset": "إعادة ضبط",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "جارٍ الكشف…",
+    "cardAria": "{rank} {suit}",
+    "suitSpades": "بستوني",
+    "suitHearts": "كبة",
+    "suitDiamonds": "ديناري",
+    "suitClubs": "سباتي",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "appTitle": "हाई-लो स्टेज",
+    "metaDesc": "बड़े आयोजनों के लिए ऑफ़लाइन मंच गेम।",
+    "tabCrowd": "भीड़",
+    "tabFinal": "डबल अप",
+    "roundLabel": "राउंड {n}",
+    "cardsLeft": "{n} शेष",
+    "guardOn": "गार्ड ON",
+    "guardOff": "गार्ड OFF",
+    "lower": "कम",
+    "higher": "अधिक",
+    "raiseLeft": "बायाँ हाथ",
+    "raiseRight": "दायाँ हाथ",
+    "guessLower": "कम चुनें",
+    "guessHigher": "अधिक चुनें",
+    "flipNext": "अगला पत्ता",
+    "flipReveal": "पलटें",
+    "revive": "सबको वापस लाएँ",
+    "reviveBanner": "सब वापस!",
+    "reviveSub": "नया पत्ता खुला",
+    "resultHigher": "अधिक!",
+    "resultLower": "कम!",
+    "resultTie": "बराबरी!",
+    "resultTiePush": "बराबरी · सुरक्षित",
+    "resultReady": "बायाँ कम, दायाँ अधिक",
+    "resultReadyFinal": "कम या अधिक चुनें",
+    "guardSavedTie": "बराबरी फिर से फेंटी गई",
+    "guardSavedExtreme": "शुरुआती A/K टाला गया",
+    "deckReshuffled": "गड्डी फिर से फेंटी गई",
+    "judgePrompt": "क्या सही अनुमान था?",
+    "judgeWin": "सही · ×{m}",
+    "judgeBust": "गलत · 0",
+    "cashOut": "रोक लें",
+    "goDouble": "बढ़ाएँ · ×{m}",
+    "winBanner": "जीत! ${amount} लें या दोगुना?",
+    "cashedOutTitle": "रोका गया ×{m}",
+    "cashedOutSub": "इनाम ${amount}",
+    "grandClearTitle": "शानदार जीत ×{m}",
+    "grandClearSub": "इनाम ${amount}",
+    "bustTitle": "चूक गए · 0",
+    "bustSub": "अगला प्रतिभागी",
+    "nextChallenger": "अगला",
+    "startStep": "शुरू",
+    "historyLabel": "इतिहास",
+    "historyCount": "{n}/52",
+    "historyEmpty": "खुले पत्ते यहाँ दिखेंगे",
+    "sound": "ध्वनि",
+    "soundOn": "ध्वनि ON",
+    "soundOff": "मूक",
+    "fullscreen": "फुलस्क्रीन",
+    "exitFullscreen": "बाहर",
+    "share": "शेयर",
+    "shareCopied": "लिंक कॉपी हुआ",
+    "shareManual": "लिंक कॉपी करें:",
+    "guideTitle": "गाइड",
+    "guideCrowd": "बायाँ कम, दायाँ अधिक। Space/→ से पलटें।",
+    "guideFinal": "सीढ़ी ×2 / ×4 / ×8 / ×16।",
+    "guideKeys": "कुंजी: Space/→ · C रोकें · B वापसी · F फुलस्क्रीन · M ध्वनि।",
+    "prefTitle": "सेटिंग्स",
+    "prefGuard": "सुरक्षा गार्ड",
+    "prefGuardHint": "बराबरी और शुरुआती A/K फिर से फेंटता है।",
+    "prefBasePrize": "शुरुआती इनाम",
+    "prefPace": "गति",
+    "paceDrama": "ड्रमरोल (0.3s)",
+    "paceInstant": "तुरंत",
+    "prefTheme": "थीम",
+    "themeLight": "हल्का",
+    "themeDark": "डार्क स्टेज",
+    "prefSound": "प्रभाव",
+    "testSound": "सुनें",
+    "newGame": "नई गड्डी",
+    "newGameConfirm": "फिर दबाएँ",
+    "newGameDone": "नई गड्डी तैयार",
+    "statsGuard": "गार्ड बचाव",
+    "statsBest": "सर्वश्रेष्ठ",
+    "errorMsg": "अप्रत्याशित त्रुटि।",
+    "errorReload": "रीलोड",
+    "errorReset": "रीसेट",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "खुल रहा है…",
+    "cardAria": "{suit} {rank}",
+    "suitSpades": "हुकुम",
+    "suitHearts": "पान",
+    "suitDiamonds": "ईंट",
+    "suitClubs": "चिड़ी",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "appTitle": "হাই-লো স্টেজ",
+    "metaDesc": "বড় অনুষ্ঠানের জন্য অফলাইন মঞ্চ গেম।",
+    "tabCrowd": "দর্শক",
+    "tabFinal": "দ্বিগুণ",
+    "roundLabel": "রাউন্ড {n}",
+    "cardsLeft": "{n} বাকি",
+    "guardOn": "গার্ড ON",
+    "guardOff": "গার্ড OFF",
+    "lower": "কম",
+    "higher": "বেশি",
+    "raiseLeft": "বাম হাত",
+    "raiseRight": "ডান হাত",
+    "guessLower": "কম বাছুন",
+    "guessHigher": "বেশি বাছুন",
+    "flipNext": "পরের কার্ড",
+    "flipReveal": "উল্টান",
+    "revive": "সবাই ফিরুন",
+    "reviveBanner": "সবাই ফিরেছে!",
+    "reviveSub": "নতুন কার্ড খোলা হয়েছে",
+    "resultHigher": "বেশি!",
+    "resultLower": "কম!",
+    "resultTie": "সমান!",
+    "resultTiePush": "সমান · নিরাপদ",
+    "resultReady": "বাম কম, ডান বেশি",
+    "resultReadyFinal": "কম বা বেশি বাছুন",
+    "guardSavedTie": "সমান কার্ড বদলানো হয়েছে",
+    "guardSavedExtreme": "শুরুর A/K এড়ানো হয়েছে",
+    "deckReshuffled": "ডেক আবার মেশানো হয়েছে",
+    "judgePrompt": "সঠিক ছিল কি?",
+    "judgeWin": "সঠিক · ×{m}",
+    "judgeBust": "ভুল · 0",
+    "cashOut": "নিয়ে নিন",
+    "goDouble": "ঝুঁকি নিন · ×{m}",
+    "winBanner": "জয়! ${amount} নেবেন নাকি দ্বিগুণ?",
+    "cashedOutTitle": "নেওয়া হয়েছে ×{m}",
+    "cashedOutSub": "পুরস্কার ${amount}",
+    "grandClearTitle": "সব জয় ×{m}",
+    "grandClearSub": "পুরস্কার ${amount}",
+    "bustTitle": "ব্যর্থ · 0",
+    "bustSub": "পরের প্রতিযোগী",
+    "nextChallenger": "পরবর্তী",
+    "startStep": "শুরু",
+    "historyLabel": "ইতিহাস",
+    "historyCount": "{n}/52",
+    "historyEmpty": "খোলা কার্ড এখানে দেখাবে",
+    "sound": "শব্দ",
+    "soundOn": "শব্দ ON",
+    "soundOff": "নীরব",
+    "fullscreen": "পূর্ণস্ক্রিন",
+    "exitFullscreen": "বের হন",
+    "share": "শেয়ার",
+    "shareCopied": "লিঙ্ক কপি হয়েছে",
+    "shareManual": "লিঙ্ক কপি করুন:",
+    "guideTitle": "নির্দেশিকা",
+    "guideCrowd": "বাম কম, ডান বেশি। Space/→ কার্ড উল্টায়।",
+    "guideFinal": "ধাপ ×2 / ×4 / ×8 / ×16।",
+    "guideKeys": "কী: Space/→ · C নিন · B ফিরান · F পূর্ণস্ক্রিন · M শব্দ।",
+    "prefTitle": "সেটিংস",
+    "prefGuard": "সুরক্ষা গার্ড",
+    "prefGuardHint": "সমান ও শুরুর A/K পুনরায় মেশায়।",
+    "prefBasePrize": "শুরুর পুরস্কার",
+    "prefPace": "গতি",
+    "paceDrama": "ড্রামরোল (0.3s)",
+    "paceInstant": "তাৎক্ষণিক",
+    "prefTheme": "থিম",
+    "themeLight": "হালকা",
+    "themeDark": "ডার্ক স্টেজ",
+    "prefSound": "সাউন্ড",
+    "testSound": "পরীক্ষা",
+    "newGame": "নতুন ডেক",
+    "newGameConfirm": "আবার চাপুন",
+    "newGameDone": "নতুন ডেক প্রস্তুত",
+    "statsGuard": "গার্ড রক্ষা",
+    "statsBest": "সর্বোচ্চ",
+    "errorMsg": "অপ্রত্যাশিত ত্রুটি।",
+    "errorReload": "রিলোড",
+    "errorReset": "রিসেট",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "খুলছে…",
+    "cardAria": "{suit} {rank}",
+    "suitSpades": "ইস্কাবন",
+    "suitHearts": "হরতন",
+    "suitDiamonds": "রুইতন",
+    "suitClubs": "চিড়িতন",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "appTitle": "Tebak Tinggi-Rendah",
+    "metaDesc": "Permainan panggung luring untuk acara besar.",
+    "tabCrowd": "Penonton",
+    "tabFinal": "Gandakan",
+    "roundLabel": "Ronde {n}",
+    "cardsLeft": "Sisa {n}",
+    "guardOn": "Pengaman ON",
+    "guardOff": "Pengaman OFF",
+    "lower": "RENDAH",
+    "higher": "TINGGI",
+    "raiseLeft": "Tangan kiri",
+    "raiseRight": "Tangan kanan",
+    "guessLower": "Pilih rendah",
+    "guessHigher": "Pilih tinggi",
+    "flipNext": "Buka kartu",
+    "flipReveal": "Balik kartu",
+    "revive": "Hidupkan semua",
+    "reviveBanner": "Semua kembali!",
+    "reviveSub": "Kartu baru dibuka",
+    "resultHigher": "TINGGI!",
+    "resultLower": "RENDAH!",
+    "resultTie": "SERI!",
+    "resultTiePush": "SERI · Aman",
+    "resultReady": "Kiri rendah, kanan tinggi",
+    "resultReadyFinal": "Pilih rendah atau tinggi",
+    "guardSavedTie": "Seri diacak ulang",
+    "guardSavedExtreme": "A/K awal dihindari",
+    "deckReshuffled": "Kartu diacak ulang",
+    "judgePrompt": "Tebakan benar?",
+    "judgeWin": "Benar · ×{m}",
+    "judgeBust": "Salah · 0",
+    "cashOut": "Ambil aman",
+    "goDouble": "Lanjut · ×{m}",
+    "winBanner": "Menang! Ambil ${amount} atau gandakan?",
+    "cashedOutTitle": "Diambil ×{m}",
+    "cashedOutSub": "Hadiah ${amount}",
+    "grandClearTitle": "Sapu bersih ×{m}",
+    "grandClearSub": "Hadiah ${amount}",
+    "bustTitle": "Gagal · 0",
+    "bustSub": "Peserta berikutnya",
+    "nextChallenger": "Berikutnya",
+    "startStep": "Awal",
+    "historyLabel": "Riwayat",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Kartu yang dibuka muncul di sini",
+    "sound": "Suara",
+    "soundOn": "Suara ON",
+    "soundOff": "Bisu",
+    "fullscreen": "Layar penuh",
+    "exitFullscreen": "Keluar",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin",
+    "shareManual": "Salin tautan:",
+    "guideTitle": "Panduan",
+    "guideCrowd": "Kiri rendah, kanan tinggi. Spasi/→ buka kartu.",
+    "guideFinal": "Tangga ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "Tombol: Space/→ · C ambil · B bangkit · F penuh · M suara.",
+    "prefTitle": "Pengaturan",
+    "prefGuard": "Pengaman anti-habis",
+    "prefGuardHint": "Mengacak ulang seri dan A/K di awal.",
+    "prefBasePrize": "Hadiah awal",
+    "prefPace": "Tempo",
+    "paceDrama": "Drumroll (0,3 dtk)",
+    "paceInstant": "Instan",
+    "prefTheme": "Tema",
+    "themeLight": "Kertas terang",
+    "themeDark": "Panggung gelap",
+    "prefSound": "Efek",
+    "testSound": "Tes",
+    "newGame": "Kartu baru",
+    "newGameConfirm": "Ketuk lagi",
+    "newGameDone": "Kartu baru siap",
+    "statsGuard": "Penyelamatan",
+    "statsBest": "Tertinggi",
+    "errorMsg": "Kesalahan tak terduga.",
+    "errorReload": "Muat ulang",
+    "errorReset": "Atur ulang",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Membuka…",
+    "cardAria": "{rank} {suit}",
+    "suitSpades": "sekop",
+    "suitHearts": "hati",
+    "suitDiamonds": "wajik",
+    "suitClubs": "keriting",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "appTitle": "Cao hay Thấp",
+    "metaDesc": "Trò chơi sân khấu ngoại tuyến cho sự kiện lớn.",
+    "tabCrowd": "Khán giả",
+    "tabFinal": "Nhân đôi",
+    "roundLabel": "Vòng {n}",
+    "cardsLeft": "Còn {n}",
+    "guardOn": "Bảo vệ BẬT",
+    "guardOff": "Bảo vệ TẮT",
+    "lower": "THẤP",
+    "higher": "CAO",
+    "raiseLeft": "Tay trái",
+    "raiseRight": "Tay phải",
+    "guessLower": "Chọn thấp",
+    "guessHigher": "Chọn cao",
+    "flipNext": "Lật lá tiếp",
+    "flipReveal": "Mở bài",
+    "revive": "Hồi sinh hết",
+    "reviveBanner": "Tất cả trở lại!",
+    "reviveSub": "Đã chia lá mới",
+    "resultHigher": "CAO HƠN!",
+    "resultLower": "THẤP HƠN!",
+    "resultTie": "HÒA!",
+    "resultTiePush": "HÒA · An toàn",
+    "resultReady": "Trái thấp, phải cao",
+    "resultReadyFinal": "Chọn thấp hoặc cao",
+    "guardSavedTie": "Hòa · xào lại",
+    "guardSavedExtreme": "Tránh A/K đầu ván",
+    "deckReshuffled": "Đã xào lại bộ bài",
+    "judgePrompt": "Đoán đúng không?",
+    "judgeWin": "Đúng · ×{m}",
+    "judgeBust": "Sai · 0",
+    "cashOut": "Dừng nhận thưởng",
+    "goDouble": "Chơi tiếp · ×{m}",
+    "winBanner": "Thắng! Nhận ${amount} hay nhân đôi?",
+    "cashedOutTitle": "Đã dừng ×{m}",
+    "cashedOutSub": "Nhận ${amount}",
+    "grandClearTitle": "Thắng trọn ×{m}",
+    "grandClearSub": "Thưởng ${amount}",
+    "bustTitle": "Sai · 0",
+    "bustSub": "Người chơi tiếp",
+    "nextChallenger": "Tiếp theo",
+    "startStep": "Gốc",
+    "historyLabel": "Lịch sử",
+    "historyCount": "{n}/52",
+    "historyEmpty": "Bài đã mở hiện ở đây",
+    "sound": "Âm thanh",
+    "soundOn": "Âm thanh BẬT",
+    "soundOff": "Tắt tiếng",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát",
+    "share": "Chia sẻ",
+    "shareCopied": "Đã sao chép",
+    "shareManual": "Sao chép liên kết:",
+    "guideTitle": "Hướng dẫn",
+    "guideCrowd": "Trái thấp, phải cao. Space/→ lật bài.",
+    "guideFinal": "Bậc ×2 / ×4 / ×8 / ×16.",
+    "guideKeys": "Phím: Space/→ · C dừng · B hồi sinh · F toàn màn · M âm.",
+    "prefTitle": "Cài đặt",
+    "prefGuard": "Chống loại sạch",
+    "prefGuardHint": "Tự xào lại lá hòa và A/K đầu ván.",
+    "prefBasePrize": "Thưởng khởi điểm",
+    "prefPace": "Nhịp lật",
+    "paceDrama": "Trống hồi hộp (0,3s)",
+    "paceInstant": "Lật ngay",
+    "prefTheme": "Giao diện",
+    "themeLight": "Giấy sáng",
+    "themeDark": "Sân khấu tối",
+    "prefSound": "Hiệu ứng",
+    "testSound": "Nghe thử",
+    "newGame": "Bộ bài mới",
+    "newGameConfirm": "Nhấn xác nhận",
+    "newGameDone": "Bộ bài mới sẵn sàng",
+    "statsGuard": "Lần bảo vệ",
+    "statsBest": "Cao nhất",
+    "errorMsg": "Lỗi không mong muốn.",
+    "errorReload": "Tải lại",
+    "errorReset": "Đặt lại",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "Đang lật…",
+    "cardAria": "{rank} {suit}",
+    "suitSpades": "bích",
+    "suitHearts": "cơ",
+    "suitDiamonds": "rô",
+    "suitClubs": "chuồn",
+    "rankLowHint": "A = 1 · K = 13"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "appTitle": "สูงหรือต่ำ",
+    "metaDesc": "เกมไพ่บนเวทีแบบออฟไลน์สำหรับงานใหญ่",
+    "tabCrowd": "ทั้งงาน",
+    "tabFinal": "คูณสอง",
+    "roundLabel": "รอบ {n}",
+    "cardsLeft": "เหลือ {n}",
+    "guardOn": "กันพลาด เปิด",
+    "guardOff": "กันพลาด ปิด",
+    "lower": "ต่ำกว่า",
+    "higher": "สูงกว่า",
+    "raiseLeft": "มือซ้าย",
+    "raiseRight": "มือขวา",
+    "guessLower": "ทายต่ำกว่า",
+    "guessHigher": "ทายสูงกว่า",
+    "flipNext": "เปิดใบถัดไป",
+    "flipReveal": "เปิดไพ่",
+    "revive": "ชุบชีวิตหมด",
+    "reviveBanner": "กลับมาทุกคน!",
+    "reviveSub": "แจกไพ่ใบใหม่แล้ว",
+    "resultHigher": "สูงกว่า!",
+    "resultLower": "ต่ำกว่า!",
+    "resultTie": "เสมอ!",
+    "resultTiePush": "เสมอ · ผ่าน",
+    "resultReady": "ซ้ายต่ำกว่า ขวาสูงกว่า",
+    "resultReadyFinal": "เลือกต่ำกว่าหรือสูงกว่า",
+    "guardSavedTie": "เสมอ · สับใหม่",
+    "guardSavedExtreme": "เลี่ยง A/K ต้นเกม",
+    "deckReshuffled": "สับสำรับใหม่แล้ว",
+    "judgePrompt": "ทายถูกหรือไม่?",
+    "judgeWin": "ถูก · ×{m}",
+    "judgeBust": "ผิด · 0",
+    "cashOut": "หยุดรับเงิน",
+    "goDouble": "ลุยต่อ · ×{m}",
+    "winBanner": "ชนะ! รับ ${amount} หรือคูณต่อ?",
+    "cashedOutTitle": "หยุดรับ ×{m}",
+    "cashedOutSub": "ได้ ${amount}",
+    "grandClearTitle": "ชนะรวด ×{m}",
+    "grandClearSub": "รางวัล ${amount}",
+    "bustTitle": "พลาด · 0",
+    "bustSub": "ผู้ท้าชิงคนถัดไป",
+    "nextChallenger": "คนถัดไป",
+    "startStep": "เริ่มต้น",
+    "historyLabel": "ประวัติ",
+    "historyCount": "{n}/52",
+    "historyEmpty": "ไพ่ที่เปิดจะแสดงที่นี่",
+    "sound": "เสียง",
+    "soundOn": "เปิดเสียง",
+    "soundOff": "ปิดเสียง",
+    "fullscreen": "เต็มจอ",
+    "exitFullscreen": "ออก",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกแล้ว",
+    "shareManual": "คัดลอกลิงก์:",
+    "guideTitle": "คู่มือ",
+    "guideCrowd": "ซ้ายต่ำกว่า ขวาสูงกว่า กด Space/→ เปิดไพ่",
+    "guideFinal": "ไต่ระดับ ×2 / ×4 / ×8 / ×16",
+    "guideKeys": "ปุ่ม: Space/→ · C รับเงิน · B ชุบ · F เต็มจอ · M เสียง",
+    "prefTitle": "ตั้งค่า",
+    "prefGuard": "กันพลาดทั้งงาน",
+    "prefGuardHint": "สับใหม่เมื่อเสมอหรือ A/K สองใบแรก",
+    "prefBasePrize": "เงินเริ่มต้น",
+    "prefPace": "จังหวะ",
+    "paceDrama": "กลองรัว (0.3 วิ)",
+    "paceInstant": "เปิดทันที",
+    "prefTheme": "ธีม",
+    "themeLight": "กระดาษสว่าง",
+    "themeDark": "เวทีเข้ม",
+    "prefSound": "เอฟเฟกต์",
+    "testSound": "ลองฟัง",
+    "newGame": "สำรับใหม่",
+    "newGameConfirm": "กดอีกครั้ง",
+    "newGameDone": "พร้อมสำรับใหม่",
+    "statsGuard": "กันพลาดทำงาน",
+    "statsBest": "สูงสุด",
+    "errorMsg": "เกิดข้อผิดพลาด",
+    "errorReload": "โหลดใหม่",
+    "errorReset": "รีเซ็ต",
+    "keyFlip": "Space / →",
+    "keyRevive": "B",
+    "keyCash": "C",
+    "flipping": "กำลังเปิด…",
+    "cardAria": "{rank} {suit}",
+    "suitSpades": "โพดำ",
+    "suitHearts": "โพแดง",
+    "suitDiamonds": "ข้าวหลามตัด",
+    "suitClubs": "ดอกจิก",
+    "rankLowHint": "A = 1 · K = 13"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const APP_SLUG = 'high-low-stage';
+  const LANG_KEY = 'high-low-stage.language';
+  const PREFS_KEY = 'high-low-stage.prefs';
+  const STATE_KEY = 'high-low-stage.state';
+
+  const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'];
+  const SUIT_SYMBOL = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' };
+  const SUIT_KEY = { spades: 'suitSpades', hearts: 'suitHearts', diamonds: 'suitDiamonds', clubs: 'suitClubs' };
+  const RED_SUITS = new Set(['hearts', 'diamonds']);
+  const MULTIPLIERS = [1, 2, 4, 8, 16];
+  const BASE_PRIZES = [500, 1000, 2000, 5000, 10000];
+
+  const el = id => document.getElementById(id);
+  const helpDialog = el('helpDialog');
+
+  // --- Safe browser storage helpers ---
+  function readStorage(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function writeStorage(key, value) {
+    try { localStorage.setItem(key, value); } catch {}
+  }
+  function removeStorage(key) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+
+  function safeParseJson(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+
+  // --- RNG & Deck ---
+  function randInt(max) {
+    if (max <= 1) return 0;
+    try {
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        return buf[0] % max;
+      }
+    } catch {}
+    return Math.floor(Math.random() * max);
+  }
+
+  function rankLabel(rank) {
+    if (rank === 1) return 'A';
+    if (rank === 11) return 'J';
+    if (rank === 12) return 'Q';
+    if (rank === 13) return 'K';
+    return String(rank);
+  }
+
+  function makeDeck() {
+    const cards = [];
+    for (const suit of SUITS) {
+      for (let rank = 1; rank <= 13; rank++) cards.push({ rank, suit });
+    }
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      const tmp = cards[i];
+      cards[i] = cards[j];
+      cards[j] = tmp;
+    }
+    return cards;
+  }
+
+  function isValidCard(c) {
+    return Boolean(c && typeof c === 'object' && Number.isInteger(c.rank) && c.rank >= 1 && c.rank <= 13 && SUITS.includes(c.suit));
+  }
+
+  // --- Defaults & State ---
+  const defaultPrefs = {
+    guard: true,
+    basePrize: 1000,
+    pace: 'drama',
+    theme: 'light',
+    sound: true
+  };
+
+  let prefs = { ...defaultPrefs };
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  if (!choice) choice = matchLanguage(readStorage(LANG_KEY));
+
+  function loadPrefs() {
+    const parsed = safeParseJson(readStorage(PREFS_KEY));
+    if (!parsed || typeof parsed !== 'object') return;
+    if (typeof parsed.guard === 'boolean') prefs.guard = parsed.guard;
+    if (BASE_PRIZES.includes(Number(parsed.basePrize))) prefs.basePrize = Number(parsed.basePrize);
+    if (parsed.pace === 'drama' || parsed.pace === 'instant') prefs.pace = parsed.pace;
+    if (parsed.theme === 'light' || parsed.theme === 'dark') prefs.theme = parsed.theme;
+    if (typeof parsed.sound === 'boolean') prefs.sound = parsed.sound;
+  }
+
+  function savePrefs() {
+    writeStorage(PREFS_KEY, JSON.stringify(prefs));
+  }
+
+  let state = {
+    mode: 'crowd',            // 'crowd' | 'final'
+    deck: [],
+    current: null,
+    previous: null,
+    history: [],              // array of { rank, suit }
+    round: 0,
+    lastOutcome: 'ready',     // 'ready' | 'higher' | 'lower' | 'tie' | 'tie-push'
+    guardNotice: null,        // null | 'tie' | 'extreme'
+    guardSaves: 0,
+    bestPayout: 0,
+    // Finalist double-or-nothing fields
+    finalPhase: 'guess',      // 'guess' | 'judge' | 'win' | 'cashed' | 'grand' | 'bust'
+    finalStreak: 0,           // 0..4 (0=base ×1, 1=×2, 2=×4, 3=×8, 4=×16)
+    finalGuess: null,         // null | 'lower' | 'higher'
+    finalSecured: 0
+  };
+
+  let isFlipping = false;
+  let flipTimer = null;
+  let toastTimer = null;
+  let overlayTimer = null;
+  let resetConfirmTimer = null;
+  let resetConfirmArmed = false;
+
+  function pickOpeningCard(deck, avoidExtreme) {
+    if (!deck.length) deck.push(...makeDeck());
+    if (avoidExtreme) {
+      const idx = deck.findIndex(c => c.rank >= 2 && c.rank <= 12);
+      if (idx > 0) {
+        const card = deck.splice(idx, 1)[0];
+        return { card, saved: true };
+      }
+    }
+    return { card: deck.pop(), saved: false };
+  }
+
+  function initFreshGame(keepStats) {
+    const guardSaves = keepStats ? state.guardSaves : 0;
+    const bestPayout = keepStats ? state.bestPayout : 0;
+    const deck = makeDeck();
+    const { card, saved } = pickOpeningCard(deck, prefs.guard);
+    state = {
+      mode: state.mode === 'final' ? 'final' : 'crowd',
+      deck,
+      current: card,
+      previous: null,
+      history: [card],
+      round: 0,
+      lastOutcome: 'ready',
+      guardNotice: saved ? 'extreme' : null,
+      guardSaves: guardSaves + (saved ? 1 : 0),
+      bestPayout,
+      finalPhase: 'guess',
+      finalStreak: 0,
+      finalGuess: null,
+      finalSecured: 0
+    };
+    saveState();
+  }
+
+  function loadState() {
+    const parsed = safeParseJson(readStorage(STATE_KEY));
+    if (!parsed || typeof parsed !== 'object') {
+      initFreshGame(false);
+      return;
+    }
+    const validMode = parsed.mode === 'final' ? 'final' : 'crowd';
+    const validDeck = Array.isArray(parsed.deck) ? parsed.deck.filter(isValidCard) : [];
+    const validHistory = Array.isArray(parsed.history) ? parsed.history.filter(isValidCard) : [];
+    const validCurrent = isValidCard(parsed.current) ? parsed.current : null;
+    if (!validCurrent) {
+      initFreshGame(false);
+      state.mode = validMode;
+      saveState();
+      return;
+    }
+    state.mode = validMode;
+    state.deck = validDeck.length ? validDeck : makeDeck().filter(c => !(c.rank === validCurrent.rank && c.suit === validCurrent.suit));
+    state.current = validCurrent;
+    state.previous = isValidCard(parsed.previous) ? parsed.previous : null;
+    state.history = validHistory.length ? validHistory.slice(-52) : [validCurrent];
+    state.round = Number.isInteger(parsed.round) && parsed.round >= 0 ? parsed.round : 0;
+    state.lastOutcome = ['ready', 'higher', 'lower', 'tie', 'tie-push'].includes(parsed.lastOutcome) ? parsed.lastOutcome : 'ready';
+    state.guardNotice = ['tie', 'extreme'].includes(parsed.guardNotice) ? parsed.guardNotice : null;
+    state.guardSaves = Number.isInteger(parsed.guardSaves) && parsed.guardSaves >= 0 ? parsed.guardSaves : 0;
+    state.bestPayout = Number.isInteger(parsed.bestPayout) && parsed.bestPayout >= 0 ? parsed.bestPayout : 0;
+    state.finalPhase = ['guess', 'judge', 'win', 'cashed', 'grand', 'bust'].includes(parsed.finalPhase) ? parsed.finalPhase : 'guess';
+    state.finalStreak = Number.isInteger(parsed.finalStreak) && parsed.finalStreak >= 0 && parsed.finalStreak <= 4 ? parsed.finalStreak : 0;
+    state.finalGuess = ['lower', 'higher'].includes(parsed.finalGuess) ? parsed.finalGuess : null;
+    state.finalSecured = Number.isInteger(parsed.finalSecured) && parsed.finalSecured >= 0 ? parsed.finalSecured : 0;
+  }
+
+  function saveState() {
+    writeStorage(STATE_KEY, JSON.stringify(state));
+  }
+
+  // Expose busy guard for site.js manual update check
+  window.isStageBusy = () => isFlipping || (state.mode === 'final' && state.finalStreak > 0 && state.finalPhase !== 'cashed' && state.finalPhase !== 'grand' && state.finalPhase !== 'bust');
+
+  // --- Localization ---
+  function langCode() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function t(key, vars) {
+    const code = langCode();
+    const dict = messages[code] || messages.en;
+    let str = dict[key] ?? messages.en[key] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replaceAll('{' + k + '}', String(v));
+      }
+    }
+    return str;
+  }
+
+  function formatMoney(n) {
+    try { return Number(n).toLocaleString('en-US'); } catch { return String(n); }
+  }
+
+  // --- Pure WebAudio Synthesis (zero external audio files, zero keep-alive silence) ---
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!prefs.sound) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        const p = audioCtx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playNoiseBurst(ctx, time, duration, freq, q, gainLevel) {
+    const frames = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buf = ctx.createBuffer(1, frames, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < frames; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (frames * 0.32));
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq, time);
+    filter.Q.setValueAtTime(q, time);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(gainLevel, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+    source.connect(filter).connect(gain).connect(ctx.destination);
+    source.start(time);
+    source.stop(time + duration);
+  }
+
+  function playTone(ctx, time, freq, endFreq, duration, type, gainLevel) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, time);
+    if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), time + duration);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(gainLevel, time + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(time);
+    osc.stop(time + duration + 0.02);
+  }
+
+  function soundFlip() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      playNoiseBurst(ctx, now, 0.085, 1900, 1.4, 0.22);
+      playTone(ctx, now, 320, 140, 0.07, 'triangle', 0.14);
+    } catch {}
+  }
+
+  function soundTension() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      for (let i = 0; i < 4; i++) {
+        playNoiseBurst(ctx, now + i * 0.062, 0.055, 1100 + i * 260, 2.0, 0.09 + i * 0.025);
+      }
+    } catch {}
+  }
+
+  function soundShuffle() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      playNoiseBurst(ctx, now, 0.06, 2200, 1.6, 0.14);
+      playNoiseBurst(ctx, now + 0.08, 0.06, 2400, 1.6, 0.14);
+    } catch {}
+  }
+
+  function soundHeartbeat(level) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const base = 58 + Math.min(4, Math.max(0, level)) * 11;
+      playTone(ctx, now, base * 1.45, base, 0.15, 'sine', 0.34);
+      playTone(ctx, now + 0.17, base * 1.25, base * 0.9, 0.13, 'sine', 0.24);
+    } catch {}
+  }
+
+  function soundRevive() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      [261.63, 329.63, 392.0, 523.25].forEach((f, idx) => {
+        playTone(ctx, now + idx * 0.065, f, f, 0.36, 'triangle', 0.16);
+      });
+    } catch {}
+  }
+
+  function soundCashOut(isGrand) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = isGrand ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [392.0, 523.25, 659.25, 783.99];
+      notes.forEach((f, idx) => {
+        playTone(ctx, now + idx * 0.075, f, f, 0.38, 'triangle', 0.16);
+      });
+    } catch {}
+  }
+
+  function soundBust() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      playTone(ctx, now, 196, 130, 0.24, 'sawtooth', 0.1);
+      playTone(ctx, now + 0.18, 146, 88, 0.36, 'triangle', 0.18);
+    } catch {}
+  }
+
+  // --- Toast & Overlay ---
+  function showToast(msg, ms = 1900) {
+    const node = el('toast');
+    node.textContent = msg;
+    node.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('is-visible'), ms);
+  }
+
+  function showOverlay(title, sub, tone, ms = 0) {
+    const box = el('stageOverlay');
+    el('overlayTitle').textContent = title;
+    el('overlaySub').textContent = sub || '';
+    box.className = 'stage-overlay' + (tone ? ' is-' + tone : '');
+    box.hidden = false;
+    clearTimeout(overlayTimer);
+    if (ms > 0) {
+      overlayTimer = setTimeout(() => { box.hidden = true; }, ms);
+    }
+  }
+
+  function hideOverlay() {
+    clearTimeout(overlayTimer);
+    el('stageOverlay').hidden = true;
+  }
+
+  // --- Pure SVG Playing Card Renderer ---
+  function suitPath(suit) {
+    switch (suit) {
+      case 'hearts':
+        return 'M50 86 C20 64 10 46 10 30 C10 16 21 8 33 8 C42 8 47 14 50 21 C53 14 58 8 67 8 C79 8 90 16 90 30 C90 46 80 64 50 86 Z';
+      case 'diamonds':
+        return 'M50 6 L86 50 L50 94 L14 50 Z';
+      case 'spades':
+        return 'M50 6 C38 24 12 40 12 58 C12 72 23 80 35 80 C41 80 46 77 48 73 L43 92 L57 92 L52 73 C54 77 59 80 65 80 C77 80 88 72 88 58 C88 40 62 24 50 6 Z';
+      case 'clubs':
+      default:
+        return 'M50 10 C38 10 29 19 29 31 C29 36 31 41 34 44 C22 44 12 53 12 65 C12 77 22 86 33 86 C41 86 46 81 48 76 L43 94 L57 94 L52 76 C54 81 59 86 67 86 C78 86 88 77 88 65 C88 53 78 44 66 44 C69 41 71 36 71 31 C71 19 62 10 50 10 Z';
+    }
+  }
+
+  function buildCardMarkup(card) {
+    const label = rankLabel(card.rank);
+    const p = suitPath(card.suit);
+    const isCourt = card.rank === 1 || card.rank >= 11;
+    const rankSize = label === '10' ? '34' : '40';
+    const centerSize = label === '10' ? '82' : '96';
+    const frameRing = isCourt
+      ? '<rect x="46" y="70" width="108" height="140" rx="12" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.22"></rect>'
+      : '';
+    return (
+      '<svg viewBox="0 0 200 280" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      frameRing +
+      '<g transform="translate(14,14)">' +
+        '<text x="16" y="28" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace" font-size="' + rankSize + '" font-weight="800">' + label + '</text>' +
+        '<svg x="3" y="40" width="26" height="26" viewBox="0 0 100 100"><path d="' + p + '" fill="currentColor"/></svg>' +
+      '</g>' +
+      '<g transform="translate(186,266) rotate(180)">' +
+        '<text x="16" y="28" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace" font-size="' + rankSize + '" font-weight="800">' + label + '</text>' +
+        '<svg x="3" y="40" width="26" height="26" viewBox="0 0 100 100"><path d="' + p + '" fill="currentColor"/></svg>' +
+      '</g>' +
+      '<text x="100" y="134" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace" font-size="' + centerSize + '" font-weight="800" letter-spacing="-2">' + label + '</text>' +
+      '<svg x="72" y="158" width="56" height="56" viewBox="0 0 100 100"><path d="' + p + '" fill="currentColor"/></svg>' +
+      '</svg>'
+    );
+  }
+
+  // --- Rendering ---
+  function renderCard() {
+    const card = state.current;
+    const front = el('cardFront');
+    front.className = 'playing-card card-face-front' + (RED_SUITS.has(card.suit) ? ' is-red' : '');
+    front.innerHTML = buildCardMarkup(card);
+    front.setAttribute('aria-label', t('cardAria', {
+      rank: rankLabel(card.rank),
+      suit: t(SUIT_KEY[card.suit])
+    }));
+  }
+
+  function renderRuler() {
+    const ruler = el('rankRuler');
+    ruler.replaceChildren();
+    for (let r = 1; r <= 13; r++) {
+      const span = document.createElement('span');
+      span.textContent = rankLabel(r);
+      if (r < state.current.rank) span.className = 'is-lower';
+      else if (r > state.current.rank) span.className = 'is-higher';
+      else span.className = 'is-now';
+      ruler.appendChild(span);
+    }
+  }
+
+  function renderLadder() {
+    const isFinal = state.mode === 'final';
+    el('ladderBar').hidden = !isFinal;
+    if (!isFinal) return;
+    const list = el('ladderList');
+    list.replaceChildren();
+    MULTIPLIERS.forEach((mult, idx) => {
+      const li = document.createElement('li');
+      if (state.finalPhase === 'bust' && idx === state.finalStreak + 1) {
+        li.className = 'is-bust';
+      } else if (idx < state.finalStreak) {
+        li.className = 'is-done';
+      } else if (idx === state.finalStreak) {
+        li.className = state.finalPhase === 'bust' ? 'is-bust' : (state.finalPhase === 'grand' || state.finalPhase === 'cashed' ? 'is-done' : 'is-current');
+      } else if (idx === state.finalStreak + 1 && state.finalPhase === 'guess') {
+        li.className = 'is-target';
+      }
+      const multEl = document.createElement('span');
+      multEl.className = 'step-mult';
+      multEl.textContent = idx === 0 ? t('startStep') : '×' + mult;
+      const valEl = document.createElement('span');
+      valEl.className = 'step-val';
+      valEl.textContent = '$' + formatMoney(prefs.basePrize * mult);
+      li.append(multEl, valEl);
+      list.appendChild(li);
+    });
+  }
+
+  function renderHistory() {
+    const track = el('historyTrack');
+    const count = el('historyCount');
+    count.textContent = t('historyCount', { n: state.history.length });
+    track.replaceChildren();
+    if (!state.history.length) {
+      const empty = document.createElement('span');
+      empty.className = 'history-empty';
+      empty.textContent = t('historyEmpty');
+      track.appendChild(empty);
+      return;
+    }
+    state.history.forEach((card, idx) => {
+      const chip = document.createElement('span');
+      const classes = ['mini-card'];
+      if (RED_SUITS.has(card.suit)) classes.push('is-red');
+      if (idx === state.history.length - 1) classes.push('is-latest');
+      chip.className = classes.join(' ');
+      chip.textContent = rankLabel(card.rank) + SUIT_SYMBOL[card.suit];
+      track.appendChild(chip);
+    });
+    track.scrollLeft = track.scrollWidth;
+  }
+
+  function renderStatus() {
+    const badge = el('statusBadge');
+    const text = el('statusText');
+    const compare = el('statusCompare');
+
+    badge.hidden = true;
+    badge.className = 'status-badge';
+    compare.textContent = '';
+
+    const prev = state.previous;
+    const curr = state.current;
+    const hasPair = prev && state.lastOutcome !== 'ready';
+
+    if (state.mode === 'final') {
+      if (state.finalPhase === 'judge') {
+        badge.hidden = false;
+        if (state.lastOutcome === 'higher') {
+          badge.textContent = t('resultHigher');
+          badge.classList.add('is-higher');
+        } else if (state.lastOutcome === 'lower') {
+          badge.textContent = t('resultLower');
+          badge.classList.add('is-lower');
+        } else {
+          badge.textContent = t('resultTiePush');
+          badge.classList.add('is-tie');
+        }
+        text.textContent = t('judgePrompt');
+        if (hasPair) compare.textContent = rankLabel(prev.rank) + ' → ' + rankLabel(curr.rank);
+        return;
+      }
+      if (state.finalPhase === 'win') {
+        const curPrize = prefs.basePrize * MULTIPLIERS[state.finalStreak];
+        badge.hidden = false;
+        badge.textContent = state.lastOutcome === 'higher' ? t('resultHigher') : t('resultLower');
+        badge.classList.add(state.lastOutcome === 'higher' ? 'is-higher' : 'is-lower');
+        text.textContent = t('winBanner', { amount: formatMoney(curPrize) });
+        if (hasPair) compare.textContent = rankLabel(prev.rank) + ' → ' + rankLabel(curr.rank);
+        return;
+      }
+      if (state.finalPhase === 'cashed') {
+        badge.hidden = false;
+        badge.textContent = t('cashedOutTitle', { m: MULTIPLIERS[state.finalStreak] });
+        badge.classList.add('is-tie');
+        text.textContent = t('cashedOutSub', { amount: formatMoney(state.finalSecured) });
+        return;
+      }
+      if (state.finalPhase === 'grand') {
+        badge.hidden = false;
+        badge.textContent = t('grandClearTitle', { m: MULTIPLIERS[4] });
+        badge.classList.add('is-tie');
+        text.textContent = t('grandClearSub', { amount: formatMoney(state.finalSecured) });
+        return;
+      }
+      if (state.finalPhase === 'bust') {
+        badge.hidden = false;
+        badge.textContent = state.lastOutcome === 'higher' ? t('resultHigher') : t('resultLower');
+        badge.classList.add(state.lastOutcome === 'higher' ? 'is-higher' : 'is-lower');
+        text.textContent = t('bustTitle');
+        if (hasPair) compare.textContent = rankLabel(prev.rank) + ' → ' + rankLabel(curr.rank);
+        return;
+      }
+      text.textContent = t('resultReadyFinal');
+      if (state.guardNotice) {
+        badge.hidden = false;
+        badge.classList.add('is-guard');
+        badge.textContent = state.guardNotice === 'tie' ? t('guardSavedTie') : t('guardSavedExtreme');
+      }
+      return;
+    }
+
+    // Crowd mode status
+    if (state.lastOutcome === 'ready') {
+      text.textContent = t('resultReady');
+      if (state.guardNotice) {
+        badge.hidden = false;
+        badge.classList.add('is-guard');
+        badge.textContent = state.guardNotice === 'tie' ? t('guardSavedTie') : t('guardSavedExtreme');
+      }
+      return;
+    }
+    badge.hidden = false;
+    if (state.lastOutcome === 'higher') {
+      badge.textContent = t('resultHigher');
+      badge.classList.add('is-higher');
+      text.textContent = t('higher') + ' · ' + t('raiseRight');
+    } else if (state.lastOutcome === 'lower') {
+      badge.textContent = t('resultLower');
+      badge.classList.add('is-lower');
+      text.textContent = t('lower') + ' · ' + t('raiseLeft');
+    } else {
+      badge.textContent = t('resultTie');
+      badge.classList.add('is-tie');
+      text.textContent = t('resultTiePush');
+    }
+    if (prev) compare.textContent = rankLabel(prev.rank) + ' → ' + rankLabel(curr.rank);
+  }
+
+  function renderControls() {
+    const isFinal = state.mode === 'final';
+    el('modeCrowdBtn').setAttribute('aria-selected', String(!isFinal));
+    el('modeFinalBtn').setAttribute('aria-selected', String(isFinal));
+
+    el('roundChip').textContent = t('roundLabel', { n: state.round + 1 });
+    el('deckChip').textContent = t('cardsLeft', { n: state.deck.length });
+
+    const guardChip = el('guardChip');
+    guardChip.setAttribute('aria-pressed', String(prefs.guard));
+    guardChip.textContent = prefs.guard ? t('guardOn') : t('guardOff');
+
+    // Wings
+    const wingLower = el('wingLower');
+    const wingHigher = el('wingHigher');
+    el('wingLowerSub').textContent = isFinal ? t('guessLower') : t('raiseLeft');
+    el('wingHigherSub').textContent = isFinal ? t('guessHigher') : t('raiseRight');
+
+    wingLower.classList.toggle('is-interactive', true);
+    wingHigher.classList.toggle('is-interactive', true);
+    wingLower.classList.toggle('is-hit', state.lastOutcome === 'lower' && state.finalPhase !== 'guess');
+    wingHigher.classList.toggle('is-hit', state.lastOutcome === 'higher' && state.finalPhase !== 'guess');
+    wingLower.classList.toggle('is-selected', isFinal && state.finalPhase === 'guess' && state.finalGuess === 'lower');
+    wingHigher.classList.toggle('is-selected', isFinal && state.finalPhase === 'guess' && state.finalGuess === 'higher');
+
+    const disableFlip = isFlipping;
+    wingLower.disabled = disableFlip || (isFinal && state.finalPhase !== 'guess');
+    wingHigher.disabled = disableFlip || (isFinal && state.finalPhase !== 'guess');
+
+    // Action rows
+    const showCrowd = !isFinal || state.finalPhase === 'guess';
+    el('crowdControls').hidden = !showCrowd;
+    el('finalJudgeControls').hidden = !(isFinal && state.finalPhase === 'judge');
+    el('finalWinControls').hidden = !(isFinal && state.finalPhase === 'win');
+    el('finalEndControls').hidden = !(isFinal && (state.finalPhase === 'cashed' || state.finalPhase === 'grand' || state.finalPhase === 'bust'));
+
+    el('flipBtn').disabled = disableFlip;
+    el('flipBtnLabel').textContent = isFlipping ? t('flipping') : (isFinal ? t('flipReveal') : t('flipNext'));
+    el('reviveBtn').disabled = disableFlip;
+
+    const nextMult = MULTIPLIERS[Math.min(4, state.finalStreak + 1)];
+    const curPrize = prefs.basePrize * MULTIPLIERS[state.finalStreak];
+    el('judgeWinLabel').textContent = t('judgeWin', { m: nextMult });
+    el('cashOutLabel').textContent = t('cashOut') + ' · $' + formatMoney(curPrize);
+    el('continueLabel').textContent = t('goDouble', { m: nextMult });
+
+    // Topbar toggles
+    el('soundToggle').setAttribute('aria-pressed', String(prefs.sound));
+    el('soundIconOn').hidden = !prefs.sound;
+    el('soundIconOff').hidden = prefs.sound;
+    el('soundToggle').setAttribute('aria-label', prefs.sound ? t('soundOn') : t('soundOff'));
+
+    const isFs = Boolean(document.fullscreenElement);
+    el('fsIconEnter').hidden = isFs;
+    el('fsIconExit').hidden = !isFs;
+    el('fullscreenBtn').setAttribute('aria-label', isFs ? t('exitFullscreen') : t('fullscreen'));
+
+    // Stats & Prefs dialog sync
+    el('prefGuard').checked = prefs.guard;
+    el('prefBasePrize').value = String(prefs.basePrize);
+    el('prefPace').value = prefs.pace;
+    el('prefTheme').value = prefs.theme;
+    el('prefSound').value = prefs.sound ? 'on' : 'off';
+    el('statGuardSaves').textContent = String(state.guardSaves);
+    el('statBestPayout').textContent = '$' + formatMoney(state.bestPayout);
+    el('newGameBtn').textContent = resetConfirmArmed ? t('newGameConfirm') : t('newGame');
+    el('newGameBtn').classList.toggle('is-confirm', resetConfirmArmed);
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = prefs.theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', prefs.theme === 'dark' ? '#111614' : '#f5f3ec');
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderCard();
+    renderRuler();
+    renderLadder();
+    renderStatus();
+    renderControls();
+    renderHistory();
+  }
+
+  function translate() {
+    const code = langCode();
+    const dict = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = dict.appTitle;
+
+    const langSelect = el('language');
+    if (langSelect && langSelect.options.length) {
+      langSelect.options[0].textContent = dict.auto;
+      langSelect.value = choice || 'auto';
+    }
+    el('language').setAttribute('aria-label', dict.language);
+    el('help').setAttribute('aria-label', dict.help);
+    el('close').setAttribute('aria-label', dict.close);
+    el('errorDismissBtn').setAttribute('aria-label', dict.close);
+    el('shareBtn').setAttribute('aria-label', dict.share);
+    el('wingLower').setAttribute('aria-label', dict.lower);
+    el('wingHigher').setAttribute('aria-label', dict.higher);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (dict[key]) node.textContent = dict[key];
+    }
+
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: APP_SLUG, v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+
+    renderAll();
+  }
+
+  // --- Core Gameplay Actions ---
+  function ensureDeckForDraw() {
+    if (state.deck.length >= 2) return;
+    const fresh = makeDeck().filter(c => !(c.rank === state.current.rank && c.suit === state.current.suit));
+    state.deck = fresh;
+    showToast(t('deckReshuffled'));
+    soundShuffle();
+  }
+
+  function drawNextCard() {
+    ensureDeckForDraw();
+    const isOpeningFlip = state.mode === 'crowd' ? state.round === 0 : state.finalStreak === 0;
+    let guardReason = null;
+
+    let pickIdx = state.deck.length - 1;
+    if (prefs.guard) {
+      const top = state.deck[pickIdx];
+      const badTie = top.rank === state.current.rank;
+      const badExtreme = isOpeningFlip && (top.rank === 1 || top.rank === 13);
+      if (badTie || badExtreme) {
+        const safeIdx = state.deck.findIndex(c => {
+          if (c.rank === state.current.rank) return false;
+          if (isOpeningFlip && (c.rank === 1 || c.rank === 13)) return false;
+          return true;
+        });
+        if (safeIdx !== -1) {
+          pickIdx = safeIdx;
+          guardReason = badTie ? 'tie' : 'extreme';
+        }
+      }
+    }
+
+    const next = state.deck.splice(pickIdx, 1)[0];
+    return { next, guardReason };
+  }
+
+  function performFlip(forcedGuess) {
+    if (isFlipping) return;
+    if (state.mode === 'final' && state.finalPhase !== 'guess') return;
+
+    hideOverlay();
+    isFlipping = true;
+    state.finalGuess = forcedGuess || null;
+
+    const flipper = el('cardFlipper');
+    const paceMs = prefs.pace === 'instant' ? 40 : 300;
+    if (prefs.pace === 'drama') {
+      flipper.classList.add('is-back', 'is-shaking');
+      soundTension();
+    } else {
+      soundFlip();
+    }
+    renderControls();
+
+    clearTimeout(flipTimer);
+    flipTimer = setTimeout(() => {
+      flipper.classList.remove('is-shaking');
+      const { next, guardReason } = drawNextCard();
+      state.previous = state.current;
+      state.current = next;
+      state.history.push(next);
+      if (state.history.length > 52) state.history = state.history.slice(-52);
+      state.round += 1;
+      state.guardNotice = guardReason;
+      if (guardReason) {
+        state.guardSaves += 1;
+        soundShuffle();
+        showToast(guardReason === 'tie' ? t('guardSavedTie') : t('guardSavedExtreme'));
+      } else {
+        soundFlip();
+      }
+
+      if (next.rank > state.previous.rank) state.lastOutcome = 'higher';
+      else if (next.rank < state.previous.rank) state.lastOutcome = 'lower';
+      else state.lastOutcome = prefs.guard ? 'tie' : 'tie-push';
+
+      if (state.mode === 'final') {
+        if (state.lastOutcome === 'tie' || state.lastOutcome === 'tie-push') {
+          state.finalPhase = 'guess';
+          state.finalGuess = null;
+          showToast(t('resultTiePush'));
+        } else if (forcedGuess) {
+          const correct = (forcedGuess === state.lastOutcome);
+          if (correct) applyFinalWin();
+          else applyFinalBust();
+        } else {
+          state.finalPhase = 'judge';
+        }
+      }
+
+      renderCard();
+      flipper.classList.remove('is-back');
+      isFlipping = false;
+      saveState();
+      renderAll();
+    }, paceMs);
+  }
+
+  function applyFinalWin() {
+    state.finalStreak = Math.min(4, state.finalStreak + 1);
+    state.finalGuess = null;
+    if (state.finalStreak >= 4) {
+      const prize = prefs.basePrize * MULTIPLIERS[4];
+      state.finalPhase = 'grand';
+      state.finalSecured = prize;
+      if (prize > state.bestPayout) state.bestPayout = prize;
+      soundCashOut(true);
+      showOverlay(t('grandClearTitle', { m: MULTIPLIERS[4] }), t('grandClearSub', { amount: formatMoney(prize) }), 'gold', 0);
+    } else {
+      state.finalPhase = 'win';
+      soundHeartbeat(state.finalStreak);
+    }
+  }
+
+  function applyFinalBust() {
+    state.finalPhase = 'bust';
+    state.finalGuess = null;
+    state.finalSecured = 0;
+    soundBust();
+    showOverlay(t('bustTitle'), t('bustSub'), 'bust', 0);
+  }
+
+  function cashOutFinal() {
+    if (state.mode !== 'final' || state.finalPhase !== 'win' || isFlipping) return;
+    const prize = prefs.basePrize * MULTIPLIERS[state.finalStreak];
+    state.finalPhase = 'cashed';
+    state.finalSecured = prize;
+    if (prize > state.bestPayout) state.bestPayout = prize;
+    soundCashOut(false);
+    showOverlay(t('cashedOutTitle', { m: MULTIPLIERS[state.finalStreak] }), t('cashedOutSub', { amount: formatMoney(prize) }), 'gold', 0);
+    saveState();
+    renderAll();
+  }
+
+  function continueFinal() {
+    if (state.mode !== 'final' || state.finalPhase !== 'win' || isFlipping) return;
+    hideOverlay();
+    state.finalPhase = 'guess';
+    state.lastOutcome = 'ready';
+    state.guardNotice = null;
+    soundHeartbeat(state.finalStreak + 1);
+    saveState();
+    renderAll();
+  }
+
+  function nextChallenger() {
+    if (isFlipping) return;
+    hideOverlay();
+    ensureDeckForDraw();
+    const { card, saved } = pickOpeningCard(state.deck, prefs.guard);
+    state.previous = null;
+    state.current = card;
+    state.history.push(card);
+    if (state.history.length > 52) state.history = state.history.slice(-52);
+    state.lastOutcome = 'ready';
+    state.guardNotice = saved ? 'extreme' : null;
+    if (saved) state.guardSaves += 1;
+    state.finalPhase = 'guess';
+    state.finalStreak = 0;
+    state.finalGuess = null;
+    state.finalSecured = 0;
+    soundFlip();
+    saveState();
+    renderAll();
+  }
+
+  function reviveAll() {
+    if (isFlipping) return;
+    soundRevive();
+    ensureDeckForDraw();
+    const { card, saved } = pickOpeningCard(state.deck, prefs.guard);
+    state.previous = null;
+    state.current = card;
+    state.history = [card];
+    state.round = 0;
+    state.lastOutcome = 'ready';
+    state.guardNotice = saved ? 'extreme' : null;
+    if (saved) state.guardSaves += 1;
+    state.finalPhase = 'guess';
+    state.finalStreak = 0;
+    state.finalGuess = null;
+    state.finalSecured = 0;
+    saveState();
+    renderAll();
+    showOverlay(t('reviveBanner'), t('reviveSub'), '', 1400);
+  }
+
+  function switchMode(newMode) {
+    if (isFlipping || state.mode === newMode) return;
+    hideOverlay();
+    state.mode = newMode;
+    state.lastOutcome = 'ready';
+    state.guardNotice = null;
+    state.finalPhase = 'guess';
+    state.finalStreak = 0;
+    state.finalGuess = null;
+    state.finalSecured = 0;
+    if (newMode === 'final' && prefs.guard && (state.current.rank === 1 || state.current.rank === 13)) {
+      ensureDeckForDraw();
+      const { card, saved } = pickOpeningCard(state.deck, true);
+      state.current = card;
+      state.history.push(card);
+      if (state.history.length > 52) state.history = state.history.slice(-52);
+      if (saved) state.guardSaves += 1;
+    }
+    soundFlip();
+    saveState();
+    renderAll();
+  }
+
+  // --- Fullscreen & Share ---
+  function setupFullscreen() {
+    const btn = el('fullscreenBtn');
+    const canFs = Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+    btn.hidden = !canFs;
+    if (!canFs) return;
+    btn.addEventListener('click', () => {
+      if (document.fullscreenElement) {
+        const p = document.exitFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        const p = document.documentElement.requestFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => renderControls());
+  }
+
+  function toggleFullscreenByKey() {
+    if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) return;
+    if (document.fullscreenElement) {
+      const p = document.exitFullscreen();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } else {
+      const p = document.documentElement.requestFullscreen();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  }
+
+  function showShareFallback(url) {
+    el('shareFallbackInput').value = url;
+    el('shareFallbackBar').hidden = false;
+    el('shareFallbackInput').focus();
+    el('shareFallbackInput').select();
+  }
+
+  function shareApp() {
+    const shareUrl = location.protocol === 'file:' ? 'https://peterkuo.github.io/high-low-stage/' : location.href.split('#')[0];
+    if (navigator.share) {
+      navigator.share({ title: t('appTitle'), url: shareUrl }).catch(err => {
+        if (err && err.name === 'AbortError') return;
+        fallbackCopy(shareUrl);
+      });
+      return;
+    }
+    fallbackCopy(shareUrl);
+  }
+
+  function fallbackCopy(url) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(url)
+          .then(() => showToast(t('shareCopied')))
+          .catch(() => showShareFallback(url));
+        return;
+      } catch {
+        showShareFallback(url);
+        return;
+      }
+    }
+    showShareFallback(url);
+  }
+
+  // --- Wire Events ---
+  function wireEvents() {
+    el('modeCrowdBtn').addEventListener('click', () => switchMode('crowd'));
+    el('modeFinalBtn').addEventListener('click', () => switchMode('final'));
+
+    el('guardChip').addEventListener('click', () => {
+      prefs.guard = !prefs.guard;
+      savePrefs();
+      renderControls();
+      showToast(prefs.guard ? t('guardOn') : t('guardOff'));
+    });
+
+    el('wingLower').addEventListener('click', () => {
+      if (state.mode === 'final') performFlip('lower');
+      else performFlip(null);
+    });
+
+    el('wingHigher').addEventListener('click', () => {
+      if (state.mode === 'final') performFlip('higher');
+      else performFlip(null);
+    });
+
+    el('flipBtn').addEventListener('click', () => performFlip(null));
+    el('reviveBtn').addEventListener('click', () => reviveAll());
+    el('finalReviveBtn').addEventListener('click', () => reviveAll());
+
+    el('judgeWinBtn').addEventListener('click', () => {
+      if (state.mode !== 'final' || state.finalPhase !== 'judge') return;
+      applyFinalWin();
+      saveState();
+      renderAll();
+    });
+    el('judgeBustBtn').addEventListener('click', () => {
+      if (state.mode !== 'final' || state.finalPhase !== 'judge') return;
+      applyFinalBust();
+      saveState();
+      renderAll();
+    });
+
+    el('cashOutBtn').addEventListener('click', cashOutFinal);
+    el('continueBtn').addEventListener('click', continueFinal);
+    el('nextChallengerBtn').addEventListener('click', nextChallenger);
+
+    el('soundToggle').addEventListener('click', () => {
+      prefs.sound = !prefs.sound;
+      savePrefs();
+      renderControls();
+      if (prefs.sound) soundFlip();
+      showToast(prefs.sound ? t('soundOn') : t('soundOff'));
+    });
+
+    el('shareBtn').addEventListener('click', shareApp);
+    el('shareFallbackClose').addEventListener('click', () => { el('shareFallbackBar').hidden = true; });
+    el('help').addEventListener('click', () => { helpDialog.showModal(); });
+
+    el('prefGuard').addEventListener('change', e => {
+      prefs.guard = Boolean(e.target.checked);
+      savePrefs();
+      renderControls();
+    });
+    el('prefBasePrize').addEventListener('change', e => {
+      const val = Number(e.target.value);
+      if (BASE_PRIZES.includes(val)) {
+        prefs.basePrize = val;
+        savePrefs();
+        renderAll();
+      }
+    });
+    el('prefPace').addEventListener('change', e => {
+      prefs.pace = e.target.value === 'instant' ? 'instant' : 'drama';
+      savePrefs();
+    });
+    el('prefTheme').addEventListener('change', e => {
+      prefs.theme = e.target.value === 'dark' ? 'dark' : 'light';
+      savePrefs();
+      applyTheme();
+    });
+    el('prefSound').addEventListener('change', e => {
+      prefs.sound = e.target.value !== 'off';
+      savePrefs();
+      renderControls();
+    });
+    el('testSoundBtn').addEventListener('click', () => {
+      const prev = prefs.sound;
+      prefs.sound = true;
+      soundRevive();
+      prefs.sound = prev;
+    });
+
+    el('newGameBtn').addEventListener('click', () => {
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        renderControls();
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetConfirmArmed = false;
+          renderControls();
+        }, 3500);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      resetConfirmArmed = false;
+      hideOverlay();
+      initFreshGame(true);
+      soundShuffle();
+      renderAll();
+      showToast(t('newGameDone'));
+      if (helpDialog.open) helpDialog.close();
+    });
+
+    el('stageOverlay').addEventListener('click', hideOverlay);
+
+    // Language select
+    const langSelect = el('language');
+    langSelect.add(new Option('', 'auto'));
+    for (const [code, entry] of Object.entries(messages)) {
+      langSelect.add(new Option(entry.name, code));
+    }
+    langSelect.addEventListener('change', () => {
+      choice = matchLanguage(langSelect.value);
+      if (choice) writeStorage(LANG_KEY, choice);
+      else removeStorage(LANG_KEY);
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+      translate();
+    });
+    window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+    // Error banner controls
+    el('errorReloadBtn').addEventListener('click', () => location.replace(location.href));
+    el('errorResetBtn').addEventListener('click', () => {
+      removeStorage(PREFS_KEY);
+      removeStorage(STATE_KEY);
+      location.replace(location.href);
+    });
+    el('errorDismissBtn').addEventListener('click', () => { el('errorBanner').hidden = true; });
+
+    // Stage keyboard shortcuts (supports presenter clickers!)
+    document.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const tag = (event.target && event.target.tagName) ? event.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      if (helpDialog.open) return;
+
+      const key = event.key;
+      const lower = key.toLowerCase();
+
+      if (key === '?' || (key === '/' && event.shiftKey)) {
+        event.preventDefault();
+        helpDialog.showModal();
+        return;
+      }
+      if (lower === 'f') {
+        event.preventDefault();
+        toggleFullscreenByKey();
+        return;
+      }
+      if (lower === 'm') {
+        event.preventDefault();
+        prefs.sound = !prefs.sound;
+        savePrefs();
+        renderControls();
+        showToast(prefs.sound ? t('soundOn') : t('soundOff'));
+        return;
+      }
+      if (lower === 'b') {
+        event.preventDefault();
+        reviveAll();
+        return;
+      }
+      if (lower === 'c' && state.mode === 'final' && state.finalPhase === 'win') {
+        event.preventDefault();
+        cashOutFinal();
+        return;
+      }
+
+      if (state.mode === 'final') {
+        if (state.finalPhase === 'guess') {
+          if (key === 'ArrowLeft' || lower === 'l') {
+            event.preventDefault();
+            performFlip('lower');
+            return;
+          }
+          if (key === 'ArrowRight' || lower === 'h') {
+            event.preventDefault();
+            performFlip('higher');
+            return;
+          }
+        }
+        if (key === ' ' || key === 'Enter' || key === 'PageDown') {
+          event.preventDefault();
+          if (state.finalPhase === 'guess') performFlip(null);
+          else if (state.finalPhase === 'win') continueFinal();
+          else if (state.finalPhase === 'cashed' || state.finalPhase === 'grand' || state.finalPhase === 'bust') nextChallenger();
+        }
+        return;
+      }
+
+      // Crowd elimination mode: presenter clicker & spacebar flip smoothly
+      if (key === ' ' || key === 'ArrowRight' || key === 'PageDown' || key === 'Enter') {
+        event.preventDefault();
+        performFlip(null);
+      }
+    });
+
+    window.addEventListener('error', () => {
+      el('errorBanner').hidden = false;
+    });
+    window.addEventListener('unhandledrejection', () => {
+      el('errorBanner').hidden = false;
+    });
+  }
+
+  // --- Boot ---
+  loadPrefs();
+  loadState();
+  setupFullscreen();
+  wireEvents();
+  translate();
+})();
+</script>
+</body>
+</html>
