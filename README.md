@@ -2,7 +2,7 @@
 
 **Live site:** https://peterkuo.github.io/high-low-stage/
 
-**High-Low Stage** (`v001 · Beta`) is a minimalist, high-contrast, zero-phone stage card game built for banquets, company parties, and live events with up to 300 guests. Run it directly from a laptop or projector with a presenter clicker or keyboard—100% static and offline-ready.
+**High-Low Stage** (`v002 · Beta`) is a minimalist, high-contrast, zero-phone stage card game built for banquets, company parties, and live events with up to 300 guests. Run it directly from a laptop or projector with a presenter clicker or keyboard—100% static and offline-ready.
 
 ## Features
 
@@ -32,9 +32,11 @@
 | Key | Action |
 | --- | --- |
 | `Space` / `→` / `PageDown` | Flip next card (Crowd) / MC flip, Risk It, or Next Challenger (Double Up) |
-| `←` / `→` (or `L` / `H`) | Call Lower / Higher in Double Up mode |
+| `←` / `→` (or `L` / `H`) | Call Lower / Higher in Double Up mode (also works directly after a win) |
+| `→` / `1` / `Y` or `←` / `2` / `N` | Judge Correct / Bust during MC judge phase |
 | `C` | Cash out in Double Up mode |
-| `B` | Revive all guests (fresh safe card) |
+| `B` (press twice if in progress) | Revive all guests (fresh safe card, with Undo) |
+| `Z` / `Backspace` | Undo last flip, revive, or deck reset |
 | `F` | Toggle fullscreen |
 | `M` | Toggle sound effects |
 | `?` | Open guide & stage settings |

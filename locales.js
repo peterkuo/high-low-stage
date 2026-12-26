@@ -87,7 +87,7 @@ const messages = {
     "guideTitle": "Stage guide",
     "guideCrowd": "Crowd mode: Everyone stands. Left hand = Lower, right hand = Higher. Press Space / → to flip. Wrong guess sits down.",
     "guideFinal": "Double Up mode: Finalists call Lower or Higher to climb ×2 / ×4 / ×8 / ×16. After each win, choose Cash Out or Risk It.",
-    "guideKeys": "Keys: Space / → Flip · ← / → Finalist call · C Cash out · B Revive all · F Fullscreen · M Sound · Ctrl+S / ⌘S Save offline HTML.",
+    "guideKeys": "Keys: Space / → Flip · ← / → Call or judge (1/2) · C Cash out · B (×2) Revive all · Z Undo · F Fullscreen · M Sound · Ctrl+S / ⌘S Save offline HTML.",
     "prefTitle": "Stage settings",
     "prefGuard": "Anti-wipeout guard",
     "prefGuardHint": "Reshuffles ties and opening-two A/K so the room never clears in round one.",
@@ -117,7 +117,13 @@ const messages = {
     "suitHearts": "Hearts",
     "suitDiamonds": "Diamonds",
     "suitClubs": "Clubs",
-    "rankLowHint": "A = 1 (lowest) · K = 13 (highest)"
+    "rankLowHint": "A = 1 (lowest) · K = 13 (highest)",
+    "reviveConfirm": "Press B again to revive all",
+    "undo": "Undo",
+    "undone": "Last action undone",
+    "copyResult": "Copy win recap",
+    "resultCopied": "Win recap copied",
+    "winRecap": "{title}: Cleared {mult} · ! {url}"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -205,7 +211,7 @@ const messages = {
     "guideTitle": "舞台操作說明",
     "guideCrowd": "全場淘汰：全體起立，舉左手猜下一張較小、舉右手猜較大。主持人按空白鍵或右鍵翻牌，猜錯即坐下。",
     "guideFinal": "翻倍決賽：最後 1～3 人上台挑戰 ×2 / ×4 / ×8 / ×16 連勝階梯。每過一關可「見好就收」帶走獎金，或繼續拚翻倍！",
-    "guideKeys": "快捷鍵：空白鍵／→ 翻下一張 · ←／→ 決賽猜大小 · C 見好就收 · B 敗部復活 · F 全螢幕 · M 音效切換 · Ctrl+S / ⌘S 下載離線檔。",
+    "guideKeys": "快捷鍵：空白鍵／→ 翻牌 · ←／→ 猜大小或判定（1/2） · C 見好就收 · B（連按兩次）全員復活 · Z 復原 · F 全螢幕 · M 靜音 · Ctrl+S / ⌘S 下載離線檔。",
     "prefTitle": "舞台設定",
     "prefGuard": "防團滅保底",
     "prefGuardHint": "開啟時，若遇平手或開局前兩張落在 A / K 會自動重洗，避免全場一輪坐光。",
@@ -235,7 +241,13 @@ const messages = {
     "suitHearts": "紅心",
     "suitDiamonds": "方塊",
     "suitClubs": "梅花",
-    "rankLowHint": "A = 1（最小）· K = 13（最大）"
+    "rankLowHint": "A = 1（最小）· K = 13（最大）",
+    "reviveConfirm": "再按一次 B 或按鈕確認全員復活",
+    "undo": "復原",
+    "undone": "已復原上一步",
+    "copyResult": "複製戰績",
+    "resultCopied": "已複製得獎戰報",
+    "winRecap": "{title}：闖關成功 {mult}，帶走 ！{url}"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -323,7 +335,7 @@ const messages = {
     "guideTitle": "舞台操作说明",
     "guideCrowd": "全场淘汰：举左手猜更小，举右手猜更大，按空格键翻牌。",
     "guideFinal": "翻倍决赛：连胜 ×2 / ×4 / ×8 / ×16，每过一关可见好就收或继续翻倍。",
-    "guideKeys": "快捷键：空格/→ 翻牌 · C 见好就收 · B 全员复活 · F 全屏 · M 静音。",
+    "guideKeys": "快捷键：空格／→ 翻牌 · ←／→ 猜大小或判定（1/2） · C 见好就收 · B（连按两次）全员复活 · Z 撤销 · F 全屏 · M 静音 · Ctrl+S / ⌘S 下载离线版。",
     "prefTitle": "舞台设置",
     "prefGuard": "防团灭保底",
     "prefGuardHint": "自动重洗平手及开局前两张 A / K。",
@@ -353,7 +365,13 @@ const messages = {
     "suitHearts": "红心",
     "suitDiamonds": "方块",
     "suitClubs": "梅花",
-    "rankLowHint": "A = 1（最小）· K = 13（最大）"
+    "rankLowHint": "A = 1（最小）· K = 13（最大）",
+    "reviveConfirm": "再按一次 B 或按钮确认全员复活",
+    "undo": "撤销",
+    "undone": "已撤销上一步",
+    "copyResult": "复制战绩",
+    "resultCopied": "已复制得奖战报",
+    "winRecap": "{title}：闯关成功 {mult}，带走 ！{url}"
   },
   "ja": {
     "name": "日本語",
@@ -471,7 +489,13 @@ const messages = {
     "suitHearts": "ハート",
     "suitDiamonds": "ダイヤ",
     "suitClubs": "クラブ",
-    "rankLowHint": "A = 1（最小）・K = 13（最大）"
+    "rankLowHint": "A = 1（最小）・K = 13（最大）",
+    "reviveConfirm": "もう一度 B を押して全員復活を確定",
+    "undo": "元に戻す",
+    "undone": "直前の操作を取り消しました",
+    "copyResult": "結果をコピー",
+    "resultCopied": "結果をコピーしました",
+    "winRecap": "{title}：{mult} 達成・ 獲得！{url}"
   },
   "ko": {
     "name": "한국어",
@@ -589,7 +613,13 @@ const messages = {
     "suitHearts": "하트",
     "suitDiamonds": "다이아",
     "suitClubs": "클로버",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "B 키를 한 번 더 눌러 전원 부활 확인",
+    "undo": "실행 취소",
+    "undone": "직전 작업을 되돌렸습니다",
+    "copyResult": "우승 기록 복사",
+    "resultCopied": "우승 기록이 복사되었습니다",
+    "winRecap": "{title}: {mult} 달성 ·  획득! {url}"
   },
   "es": {
     "name": "Español",
@@ -707,7 +737,13 @@ const messages = {
     "suitHearts": "corazones",
     "suitDiamonds": "diamantes",
     "suitClubs": "tréboles",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Pulsa B otra vez para revivir a todos",
+    "undo": "Deshacer",
+    "undone": "Última acción deshecha",
+    "copyResult": "Copiar resultado",
+    "resultCopied": "Resultado copiado",
+    "winRecap": "{title}: ¡{mult} logrado · ! {url}"
   },
   "pt": {
     "name": "Português",
@@ -825,7 +861,13 @@ const messages = {
     "suitHearts": "copas",
     "suitDiamonds": "ouros",
     "suitClubs": "paus",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Pressione B novamente para reviver todos",
+    "undo": "Desfazer",
+    "undone": "Última ação desfeita",
+    "copyResult": "Copiar resultado",
+    "resultCopied": "Resultado copiado",
+    "winRecap": "{title}: {mult} conquistado · ! {url}"
   },
   "fr": {
     "name": "Français",
@@ -943,7 +985,13 @@ const messages = {
     "suitHearts": "cœur",
     "suitDiamonds": "carreau",
     "suitClubs": "trèfle",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Appuyez encore sur B pour tout relancer",
+    "undo": "Annuler",
+    "undone": "Dernière action annulée",
+    "copyResult": "Copier le score",
+    "resultCopied": "Score copié",
+    "winRecap": "{title} : {mult} réussi ·  ! {url}"
   },
   "de": {
     "name": "Deutsch",
@@ -1061,7 +1109,13 @@ const messages = {
     "suitHearts": "Herz",
     "suitDiamonds": "Karo",
     "suitClubs": "Kreuz",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "B erneut drücken, um alle zurückzuholen",
+    "undo": "Rückgängig",
+    "undone": "Letzter Schritt rückgängig gemacht",
+    "copyResult": "Ergebnis kopieren",
+    "resultCopied": "Ergebnis kopiert",
+    "winRecap": "{title}: {mult} geschafft · ! {url}"
   },
   "it": {
     "name": "Italiano",
@@ -1179,7 +1233,13 @@ const messages = {
     "suitHearts": "cuori",
     "suitDiamonds": "quadri",
     "suitClubs": "fiori",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Premi ancora B per riammettere tutti",
+    "undo": "Annulla",
+    "undone": "Ultima azione annullata",
+    "copyResult": "Copia risultato",
+    "resultCopied": "Risultato copiato",
+    "winRecap": "{title}: {mult} superato · ! {url}"
   },
   "ru": {
     "name": "Русский",
@@ -1297,7 +1357,13 @@ const messages = {
     "suitHearts": "червей",
     "suitDiamonds": "бубен",
     "suitClubs": "треф",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Нажмите B ещё раз, чтобы вернуть всех",
+    "undo": "Отменить",
+    "undone": "Последнее действие отменено",
+    "copyResult": "Копировать итог",
+    "resultCopied": "Итог скопирован",
+    "winRecap": "{title}: победа {mult} · ! {url}"
   },
   "tr": {
     "name": "Türkçe",
@@ -1415,7 +1481,13 @@ const messages = {
     "suitHearts": "kupa",
     "suitDiamonds": "karo",
     "suitClubs": "sinek",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Herkesi geri almak için B tuşuna tekrar basın",
+    "undo": "Geri al",
+    "undone": "Son işlem geri alındı",
+    "copyResult": "Sonucu kopyala",
+    "resultCopied": "Sonuç kopyalandı",
+    "winRecap": "{title}: {mult} kazanıldı · ! {url}"
   },
   "ar": {
     "name": "العربية",
@@ -1533,7 +1605,13 @@ const messages = {
     "suitHearts": "كبة",
     "suitDiamonds": "ديناري",
     "suitClubs": "سباتي",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "اضغط B مرة أخرى لإعادة الجميع",
+    "undo": "تراجع",
+    "undone": "تم التراجع عن آخر خطوة",
+    "copyResult": "نسخ النتيجة",
+    "resultCopied": "تم نسخ النتيجة",
+    "winRecap": "{title}: فوز {mult} · ! {url}"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1651,7 +1729,13 @@ const messages = {
     "suitHearts": "पान",
     "suitDiamonds": "ईंट",
     "suitClubs": "चिड़ी",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "सबको वापस लाने के लिए B दोबारा दबाएँ",
+    "undo": "पूर्ववत करें",
+    "undone": "पिछली क्रिया पूर्ववत की गई",
+    "copyResult": "परिणाम कॉपी करें",
+    "resultCopied": "परिणाम कॉपी हो गया",
+    "winRecap": "{title}: {mult} जीता · ! {url}"
   },
   "bn": {
     "name": "বাংলা",
@@ -1769,7 +1853,13 @@ const messages = {
     "suitHearts": "হরতন",
     "suitDiamonds": "রুইতন",
     "suitClubs": "চিড়িতন",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "সবাইকে ফেরাতে আবার B চাপুন",
+    "undo": "আগের অবস্থায় ফিরুন",
+    "undone": "শেষ ধাপ বাতিল হয়েছে",
+    "copyResult": "ফলাফল কপি করুন",
+    "resultCopied": "ফলাফল কপি হয়েছে",
+    "winRecap": "{title}: {mult} জয় · ! {url}"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1887,7 +1977,13 @@ const messages = {
     "suitHearts": "hati",
     "suitDiamonds": "wajik",
     "suitClubs": "keriting",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Tekan B lagi untuk menghidupkan semua",
+    "undo": "Urungkan",
+    "undone": "Langkah terakhir dibatalkan",
+    "copyResult": "Salin hasil",
+    "resultCopied": "Hasil disalin",
+    "winRecap": "{title}: Menang {mult} · ! {url}"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2005,7 +2101,13 @@ const messages = {
     "suitHearts": "cơ",
     "suitDiamonds": "rô",
     "suitClubs": "chuồn",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "Nhấn B lần nữa để hồi sinh tất cả",
+    "undo": "Hoàn tác",
+    "undone": "Đã hoàn tác thao tác vừa rồi",
+    "copyResult": "Sao chép kết quả",
+    "resultCopied": "Đã sao chép kết quả",
+    "winRecap": "{title}: Thắng {mult} · ! {url}"
   },
   "th": {
     "name": "ไทย",
@@ -2123,7 +2225,13 @@ const messages = {
     "suitHearts": "โพแดง",
     "suitDiamonds": "ข้าวหลามตัด",
     "suitClubs": "ดอกจิก",
-    "rankLowHint": "A = 1 · K = 13"
+    "rankLowHint": "A = 1 · K = 13",
+    "reviveConfirm": "กด B อีกครั้งเพื่อยืนยันชุบชีวิตทุกคน",
+    "undo": "เลิกทำ",
+    "undone": "ย้อนกลับขั้นตอนล่าสุดแล้ว",
+    "copyResult": "คัดลอกผลรางวัล",
+    "resultCopied": "คัดลอกผลรางวัลแล้ว",
+    "winRecap": "{title}: ชนะ {mult} · ! {url}"
   }
 };
 

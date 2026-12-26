@@ -120,15 +120,51 @@
   let flipTimer = null;
   let toastTimer = null;
   let overlayTimer = null;
+  let overlayDelayTimer = null;
   let resetConfirmTimer = null;
   let resetConfirmArmed = false;
+  let reviveConfirmTimer = null;
+  let reviveConfirmArmed = false;
+  let undoSnapshot = null;
+
+  function captureUndoSnapshot() {
+    try {
+      undoSnapshot = JSON.parse(JSON.stringify(state));
+    } catch {
+      undoSnapshot = null;
+    }
+  }
+
+  function undoLastAction() {
+    if (isFlipping || !undoSnapshot) return;
+    hideOverlay();
+    disarmReviveConfirm();
+    state = undoSnapshot;
+    undoSnapshot = null;
+    saveState();
+    renderAll();
+    showToast(t('undone'), 1800, false);
+  }
+
+  function disarmReviveConfirm() {
+    clearTimeout(reviveConfirmTimer);
+    reviveConfirmArmed = false;
+  }
 
   function pickOpeningCard(deck, avoidExtreme) {
     if (!deck.length) deck.push(...makeDeck());
-    if (avoidExtreme) {
-      const idx = deck.findIndex(c => c.rank >= 2 && c.rank <= 12);
-      if (idx > 0) {
-        const card = deck.splice(idx, 1)[0];
+    const topIdx = deck.length - 1;
+    const top = deck[topIdx];
+    if (avoidExtreme && (top.rank === 1 || top.rank === 13)) {
+      let safeIdx = -1;
+      for (let i = topIdx - 1; i >= 0; i--) {
+        if (deck[i].rank >= 2 && deck[i].rank <= 12) {
+          safeIdx = i;
+          break;
+        }
+      }
+      if (safeIdx !== -1) {
+        const card = deck.splice(safeIdx, 1)[0];
         return { card, saved: true };
       }
     }
@@ -349,15 +385,33 @@
   }
 
   // --- Toast & Overlay ---
-  function showToast(msg, ms = 1900) {
+  function hideToast() {
     const node = el('toast');
-    node.textContent = msg;
+    node.classList.remove('is-visible');
+    el('toastUndoBtn').hidden = true;
+    try {
+      if (typeof node.hidePopover === 'function' && node.matches(':popover-open')) {
+        node.hidePopover();
+      }
+    } catch {}
+  }
+
+  function showToast(msg, ms = 1900, allowUndo = false) {
+    const node = el('toast');
+    el('toastText').textContent = msg;
+    el('toastUndoBtn').hidden = !(allowUndo && undoSnapshot);
     node.classList.add('is-visible');
+    try {
+      if (typeof node.showPopover === 'function' && !node.matches(':popover-open')) {
+        node.showPopover();
+      }
+    } catch {}
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove('is-visible'), ms);
+    toastTimer = setTimeout(hideToast, allowUndo ? Math.max(ms, 4800) : ms);
   }
 
   function showOverlay(title, sub, tone, ms = 0) {
+    clearTimeout(overlayDelayTimer);
     const box = el('stageOverlay');
     el('overlayTitle').textContent = title;
     el('overlaySub').textContent = sub || '';
@@ -370,6 +424,7 @@
   }
 
   function hideOverlay() {
+    clearTimeout(overlayDelayTimer);
     clearTimeout(overlayTimer);
     el('stageOverlay').hidden = true;
   }
@@ -615,8 +670,9 @@
     wingHigher.classList.toggle('is-selected', isFinal && state.finalPhase === 'guess' && state.finalGuess === 'higher');
 
     const disableFlip = isFlipping;
-    wingLower.disabled = disableFlip || (isFinal && state.finalPhase !== 'guess');
-    wingHigher.disabled = disableFlip || (isFinal && state.finalPhase !== 'guess');
+    const wingsEnabledInFinal = state.finalPhase === 'guess' || state.finalPhase === 'win';
+    wingLower.disabled = disableFlip || (isFinal && !wingsEnabledInFinal);
+    wingHigher.disabled = disableFlip || (isFinal && !wingsEnabledInFinal);
 
     // Action rows
     const showCrowd = !isFinal || state.finalPhase === 'guess';
@@ -624,10 +680,13 @@
     el('finalJudgeControls').hidden = !(isFinal && state.finalPhase === 'judge');
     el('finalWinControls').hidden = !(isFinal && state.finalPhase === 'win');
     el('finalEndControls').hidden = !(isFinal && (state.finalPhase === 'cashed' || state.finalPhase === 'grand' || state.finalPhase === 'bust'));
+    el('copyResultBtn').hidden = !(isFinal && (state.finalPhase === 'cashed' || state.finalPhase === 'grand'));
 
     el('flipBtn').disabled = disableFlip;
     el('flipBtnLabel').textContent = isFlipping ? t('flipping') : (isFinal ? t('flipReveal') : t('flipNext'));
     el('reviveBtn').disabled = disableFlip;
+    el('reviveBtn').classList.toggle('is-confirm', reviveConfirmArmed);
+    el('finalReviveBtn').classList.toggle('is-confirm', reviveConfirmArmed);
 
     const nextMult = MULTIPLIERS[Math.min(4, state.finalStreak + 1)];
     const curPrize = prefs.basePrize * MULTIPLIERS[state.finalStreak];
@@ -651,7 +710,6 @@
     el('prefBasePrize').value = String(prefs.basePrize);
     el('prefPace').value = prefs.pace;
     el('prefTheme').value = prefs.theme;
-    el('prefSound').value = prefs.sound ? 'on' : 'off';
     el('statGuardSaves').textContent = String(state.guardSaves);
     el('statBestPayout').textContent = '$' + formatMoney(state.bestPayout);
     el('newGameBtn').textContent = resetConfirmArmed ? t('newGameConfirm') : t('newGame');
@@ -747,8 +805,17 @@
 
   function performFlip(forcedGuess) {
     if (isFlipping) return;
-    if (state.mode === 'final' && state.finalPhase !== 'guess') return;
+    if (state.mode === 'final') {
+      if (state.finalPhase === 'win' && forcedGuess) {
+        // Direct wing click / arrow key from win phase seamlessly continues & guesses
+        state.finalPhase = 'guess';
+      } else if (state.finalPhase !== 'guess') {
+        return;
+      }
+    }
 
+    disarmReviveConfirm();
+    captureUndoSnapshot();
     hideOverlay();
     isFlipping = true;
     state.finalGuess = forcedGuess || null;
@@ -792,8 +859,8 @@
           showToast(t('resultTiePush'));
         } else if (forcedGuess) {
           const correct = (forcedGuess === state.lastOutcome);
-          if (correct) applyFinalWin();
-          else applyFinalBust();
+          if (correct) applyFinalWin(820);
+          else applyFinalBust(820);
         } else {
           state.finalPhase = 'judge';
         }
@@ -807,7 +874,7 @@
     }, paceMs);
   }
 
-  function applyFinalWin() {
+  function applyFinalWin(delayOverlayMs = 0) {
     state.finalStreak = Math.min(4, state.finalStreak + 1);
     state.finalGuess = null;
     if (state.finalStreak >= 4) {
@@ -815,20 +882,36 @@
       state.finalPhase = 'grand';
       state.finalSecured = prize;
       if (prize > state.bestPayout) state.bestPayout = prize;
-      soundCashOut(true);
-      showOverlay(t('grandClearTitle', { m: MULTIPLIERS[4] }), t('grandClearSub', { amount: formatMoney(prize) }), 'gold', 0);
+      const revealGrand = () => {
+        soundCashOut(true);
+        showOverlay(t('grandClearTitle', { m: MULTIPLIERS[4] }), t('grandClearSub', { amount: formatMoney(prize) }), 'gold', 0);
+      };
+      if (delayOverlayMs > 0) {
+        clearTimeout(overlayDelayTimer);
+        overlayDelayTimer = setTimeout(revealGrand, delayOverlayMs);
+      } else {
+        revealGrand();
+      }
     } else {
       state.finalPhase = 'win';
       soundHeartbeat(state.finalStreak);
     }
   }
 
-  function applyFinalBust() {
+  function applyFinalBust(delayOverlayMs = 0) {
     state.finalPhase = 'bust';
     state.finalGuess = null;
     state.finalSecured = 0;
-    soundBust();
-    showOverlay(t('bustTitle'), t('bustSub'), 'bust', 0);
+    const revealBust = () => {
+      soundBust();
+      showOverlay(t('bustTitle'), t('bustSub'), 'bust', 0);
+    };
+    if (delayOverlayMs > 0) {
+      clearTimeout(overlayDelayTimer);
+      overlayDelayTimer = setTimeout(revealBust, delayOverlayMs);
+    } else {
+      revealBust();
+    }
   }
 
   function cashOutFinal() {
@@ -875,11 +958,31 @@
     renderAll();
   }
 
-  function reviveAll() {
+  function requestReviveAll(returnToCrowd = false) {
     if (isFlipping) return;
+    const hasProgress = state.history.length > 1 || state.round > 0 || state.finalStreak > 0;
+    if (hasProgress && !reviveConfirmArmed) {
+      reviveConfirmArmed = true;
+      renderControls();
+      showToast(t('reviveConfirm'), 2500, false);
+      clearTimeout(reviveConfirmTimer);
+      reviveConfirmTimer = setTimeout(() => {
+        reviveConfirmArmed = false;
+        renderControls();
+      }, 2500);
+      return;
+    }
+    disarmReviveConfirm();
+    reviveAll(returnToCrowd);
+  }
+
+  function reviveAll(returnToCrowd = false) {
+    if (isFlipping) return;
+    captureUndoSnapshot();
     soundRevive();
     ensureDeckForDraw();
     const { card, saved } = pickOpeningCard(state.deck, prefs.guard);
+    if (returnToCrowd) state.mode = 'crowd';
     state.previous = null;
     state.current = card;
     state.history = [card];
@@ -894,6 +997,31 @@
     saveState();
     renderAll();
     showOverlay(t('reviveBanner'), t('reviveSub'), '', 1400);
+    showToast(t('reviveBanner'), 4800, true);
+  }
+
+  function copyWinRecap() {
+    if (state.mode !== 'final' || (state.finalPhase !== 'cashed' && state.finalPhase !== 'grand')) return;
+    const shareUrl = location.protocol === 'file:' ? 'https://peterkuo.github.io/high-low-stage/' : location.href.split('#')[0];
+    const mult = '×' + MULTIPLIERS[state.finalPhase === 'grand' ? 4 : state.finalStreak];
+    const recap = t('winRecap', {
+      title: t('appTitle'),
+      mult,
+      amount: formatMoney(state.finalSecured),
+      url: shareUrl
+    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(recap)
+          .then(() => showToast(t('resultCopied')))
+          .catch(() => showShareFallback(recap));
+        return;
+      } catch {
+        showShareFallback(recap);
+        return;
+      }
+    }
+    showShareFallback(recap);
   }
 
   function switchMode(newMode) {
@@ -1005,18 +1133,20 @@
     });
 
     el('flipBtn').addEventListener('click', () => performFlip(null));
-    el('reviveBtn').addEventListener('click', () => reviveAll());
-    el('finalReviveBtn').addEventListener('click', () => reviveAll());
+    el('reviveBtn').addEventListener('click', () => requestReviveAll(false));
+    el('finalReviveBtn').addEventListener('click', () => requestReviveAll(true));
+    el('copyResultBtn').addEventListener('click', copyWinRecap);
+    el('toastUndoBtn').addEventListener('click', undoLastAction);
 
     el('judgeWinBtn').addEventListener('click', () => {
       if (state.mode !== 'final' || state.finalPhase !== 'judge') return;
-      applyFinalWin();
+      applyFinalWin(0);
       saveState();
       renderAll();
     });
     el('judgeBustBtn').addEventListener('click', () => {
       if (state.mode !== 'final' || state.finalPhase !== 'judge') return;
-      applyFinalBust();
+      applyFinalBust(0);
       saveState();
       renderAll();
     });
@@ -1059,11 +1189,6 @@
       savePrefs();
       applyTheme();
     });
-    el('prefSound').addEventListener('change', e => {
-      prefs.sound = e.target.value !== 'off';
-      savePrefs();
-      renderControls();
-    });
     el('testSoundBtn').addEventListener('click', () => {
       const prev = prefs.sound;
       prefs.sound = true;
@@ -1084,12 +1209,13 @@
       }
       clearTimeout(resetConfirmTimer);
       resetConfirmArmed = false;
+      captureUndoSnapshot();
       hideOverlay();
       initFreshGame(true);
       soundShuffle();
       renderAll();
-      showToast(t('newGameDone'));
       if (helpDialog.open) helpDialog.close();
+      showToast(t('newGameDone'), 4800, true);
     });
 
     el('stageOverlay').addEventListener('click', hideOverlay);
@@ -1152,7 +1278,14 @@
       }
       if (lower === 'b') {
         event.preventDefault();
-        reviveAll();
+        requestReviveAll(state.mode === 'final' && (state.finalPhase === 'cashed' || state.finalPhase === 'grand' || state.finalPhase === 'bust'));
+        return;
+      }
+      if (lower === 'z' || key === 'Backspace') {
+        if (undoSnapshot) {
+          event.preventDefault();
+          undoLastAction();
+        }
         return;
       }
       if (lower === 'c' && state.mode === 'final' && state.finalPhase === 'win') {
@@ -1162,7 +1295,23 @@
       }
 
       if (state.mode === 'final') {
-        if (state.finalPhase === 'guess') {
+        if (state.finalPhase === 'judge') {
+          if (key === 'ArrowRight' || key === '1' || lower === 'y') {
+            event.preventDefault();
+            applyFinalWin(0);
+            saveState();
+            renderAll();
+            return;
+          }
+          if (key === 'ArrowLeft' || key === '2' || lower === 'n') {
+            event.preventDefault();
+            applyFinalBust(0);
+            saveState();
+            renderAll();
+            return;
+          }
+        }
+        if (state.finalPhase === 'guess' || state.finalPhase === 'win') {
           if (key === 'ArrowLeft' || lower === 'l') {
             event.preventDefault();
             performFlip('lower');

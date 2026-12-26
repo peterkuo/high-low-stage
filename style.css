@@ -219,7 +219,7 @@ button:disabled {
 }
 
 .mode-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 16px;
   border-radius: 10px;
   font-size: 0.94rem;
@@ -254,7 +254,7 @@ button:disabled {
 }
 
 .guard-chip {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 0.84rem;
   font-weight: 700;
   padding: 5px 11px;
@@ -423,41 +423,44 @@ button:disabled {
   transform: rotateY(180deg);
 }
 
-/* Revive / Outcome Overlay inside card-stage */
+/* Revive / Outcome Stamp Overlay — positioned lower so card corner rank & center value stay readable */
 .stage-overlay {
   position: absolute;
-  inset: -6px;
-  border-radius: 22px;
-  background: rgba(24, 52, 39, 0.94);
+  inset: auto -8px 10px -8px;
+  border-radius: 16px;
+  background: rgba(24, 52, 39, 0.92);
   color: #faf7ef;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 20px 16px;
-  gap: 8px;
+  padding: 12px 14px;
+  gap: 4px;
   box-shadow: var(--shadow-float);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 3;
+  cursor: pointer;
 }
 
 .stage-overlay.is-bust {
-  background: rgba(128, 28, 28, 0.95);
+  background: rgba(128, 28, 28, 0.92);
 }
 
 .stage-overlay.is-gold {
-  background: rgba(114, 82, 20, 0.95);
+  background: rgba(114, 82, 20, 0.92);
 }
 
 .stage-overlay strong {
-  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  font-size: clamp(1.06rem, 4.2vw, 1.38rem);
   font-weight: 800;
   line-height: 1.2;
 }
 
 .stage-overlay span {
-  font-size: 0.96rem;
-  opacity: 0.92;
+  font-size: 0.88rem;
+  opacity: 0.94;
   font-variant-numeric: tabular-nums;
 }
 
@@ -617,6 +620,22 @@ button:disabled {
   grid-template-columns: 1fr 1fr;
 }
 
+#finalEndControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#finalEndControls > button {
+  flex: 1 1 11rem;
+}
+
+.secondary-btn.is-confirm {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson);
+}
+
 .primary-btn,
 .secondary-btn,
 .safe-btn,
@@ -741,11 +760,6 @@ button:disabled {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
-.mini-card.is-guard-skip {
-  opacity: 0.55;
-  border-style: dashed;
-}
-
 /* Desktop & Landscape Stage Optimization */
 @media (min-width: 720px) {
   .arena {
@@ -862,7 +876,8 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line);
 }
 
-.pref-row label {
+.pref-row label,
+.pref-row .pref-label {
   font-weight: 600;
   font-size: 0.94rem;
 }
@@ -1027,22 +1042,25 @@ pre {
   font-size: 0.8rem;
 }
 
-/* Toast & Floating Bars */
+/* Toast & Floating Bars (Top Layer ready via popover="manual") */
 .toast {
   position: fixed;
-  inset-inline: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  border: 0;
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
   transform: translate(-50%, 10px);
   background: #1d2521;
   color: #faf7ef;
-  padding: 10px 18px;
+  padding: 8px 16px;
   border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   white-space: nowrap;
-  max-width: min(92vw, 28rem);
+  max-width: min(92vw, 30rem);
   overflow: hidden;
-  text-overflow: ellipsis;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1050,17 +1068,35 @@ pre {
   z-index: 40;
 }
 
-html[dir="rtl"] .toast {
-  transform: translate(50%, 10px);
+.toast #toastText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-undo-btn {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(250, 247, 239, 0.18);
+  color: #faf7ef;
+  border: 1px solid rgba(250, 247, 239, 0.45);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.toast-undo-btn:hover {
+  background: rgba(250, 247, 239, 0.3);
 }
 
 .toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+  pointer-events: auto;
 }
 
-html[dir="rtl"] .toast.is-visible {
-  transform: translate(50%, 0);
+.toast:not(.is-visible) {
+  display: none;
 }
 
 .floating-bar {

@@ -62,13 +62,6 @@
             <path d="M15 20v-5h5"></path>
           </svg>
         </button>
-        <button id="shareBtn" class="icon-btn share-btn" type="button" aria-label="Share">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"></path>
-            <path d="m7 8 5-5 5 5"></path>
-            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
-          </svg>
-        </button>
         <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -165,9 +158,11 @@
         <div class="action-row" id="finalJudgeControls" hidden>
           <button id="judgeWinBtn" class="safe-btn" type="button">
             <span id="judgeWinLabel">Correct · ×2</span>
+            <kbd class="btn-key" dir="ltr">→ / 1</kbd>
           </button>
           <button id="judgeBustBtn" class="danger-btn" type="button">
             <span id="judgeBustLabel" data-text="judgeBust">Missed · Bust</span>
+            <kbd class="btn-key" dir="ltr">← / 2</kbd>
           </button>
         </div>
 
@@ -188,6 +183,9 @@
           <button id="nextChallengerBtn" class="primary-btn" type="button">
             <span class="btn-label" data-text="nextChallenger">Next challenger</span>
             <kbd class="btn-key" data-text="keyFlip">Space / →</kbd>
+          </button>
+          <button id="copyResultBtn" class="safe-btn" type="button" hidden>
+            <span data-text="copyResult">Copy win recap</span>
           </button>
           <button id="finalReviveBtn" class="secondary-btn" type="button">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -265,14 +263,8 @@
       </div>
 
       <div class="pref-row">
-        <label for="prefSound" data-text="prefSound">Sound effects</label>
-        <div class="pref-inline">
-          <select id="prefSound">
-            <option value="on" data-text="soundOn">Sound ON</option>
-            <option value="off" data-text="soundOff">Sound OFF</option>
-          </select>
-          <button id="testSoundBtn" class="mini-btn" type="button" data-text="testSound">Test</button>
-        </div>
+        <span class="pref-label" data-text="prefSound">Sound effects</span>
+        <button id="testSoundBtn" class="mini-btn" type="button" data-text="testSound">Test</button>
       </div>
 
       <div class="pref-row">
@@ -287,6 +279,7 @@
 
       <div class="dialog-actions">
         <button id="newGameBtn" class="secondary-action-btn" type="button" data-text="newGame">New deck &amp; reset</button>
+        <button id="shareBtn" class="secondary-action-btn share-btn" type="button" data-text="share">Share</button>
       </div>
     </section>
 
@@ -321,7 +314,10 @@
     </footer>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" class="toast-undo-btn" type="button" data-text="undo" hidden>Undo</button>
+  </div>
 
   <div id="shareFallbackBar" class="floating-bar share-fallback-bar" role="region" aria-label="Share link" hidden>
     <label for="shareFallbackInput" data-text="shareManual">Copy link manually:</label>
